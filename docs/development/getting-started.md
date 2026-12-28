@@ -8,6 +8,10 @@ nav_order: 1
 
 This guide helps you build and run CrossInk locally.
 
+> **This fork, on an Apple silicon Mac:** run `.dev/scripts/setup.sh` once, `.dev/scripts/build.sh` to build
+> for the X3/X4, and `.dev/scripts/emu.sh window` to run it in the emulator. Do not call `pio` directly:
+> versions other than 6.1.19 break the build. The rest of this page is the upstream guide.
+
 ## Prerequisites
 
 - PlatformIO Core (`pio`) or VS Code + PlatformIO IDE

@@ -10,6 +10,10 @@ CrossInk runs on real hardware, so debugging usually combines local build checks
 
 ## Local checks
 
+> **This fork, on an Apple silicon Mac:** run `.dev/scripts/setup.sh` once, `.dev/scripts/build.sh` to build
+> for the X3/X4, and `.dev/scripts/emu.sh window` to run it in the emulator. Do not call `pio` directly:
+> versions other than 6.1.19 break the build. See `AGENTS.md` for the checks to run.
+
 Make sure `clang-format` 21+ is installed and available in `PATH` before running the formatting step.
 If needed, see [Getting Started](./getting-started.md).
 

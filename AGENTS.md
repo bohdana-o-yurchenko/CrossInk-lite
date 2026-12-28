@@ -149,30 +149,25 @@ SDK.
 
 ## Build And Verification
 
-- PlatformIO is the source of truth. Personal overrides belong in `platformio.local.ini`.
-- Host environment may be macOS, Linux, WSL, or Windows Git Bash. Check `uname -s` before recommending platform-specific shell commands.
+- This fork is developed on an Apple silicon MacBook for an Xteink X3. Build and run only with the scripts in the next section.
+- Do not run bare `pio` or install PlatformIO another way. `build.sh` runs PlatformIO 6.1.19 from `~/.platformio/penv`; other versions break the build. `platformio.ini` still defines the build targets, and personal overrides belong in `platformio.local.ini`.
+- After a firmware change: run `build.sh`, check the affected screens with `emu.sh snap`, then format with `bin/clang-format-fix -g`.
+- Static analysis, as in CI: `~/.platformio/penv/bin/python scripts/run_cppcheck.py -e default --fail-on-defect low --fail-on-defect medium --fail-on-defect high`.
+- The `simulator*` targets are a separate native simulator from upstream. They need extra libraries that are not installed here; use the emulator instead.
 - Logging uses `LOG_INF`, `LOG_DBG`, and `LOG_ERR`.
-- The simulator env in this repo is `simulator`.
-- For simulator work, build from this firmware repo unless the change belongs in `crossink-simulator` itself.
-- Common validation commands:
-  - `pio run -e simulator` for simulator-facing UI/reader work.
-  - `pio run -e default` for the ESP32-C3 X3/X4 firmware.
-  - `pio run -e sticky` for the ESP32-S3 Sticky firmware.
-  - `pio run -e x4-pro` for the ESP32-S3 X4 Pro firmware.
-  - `pio check -e default --fail-on-defect low --fail-on-defect medium --fail-on-defect high` for static analysis.
-  - `find src lib include test -name "*.cpp" -o -name "*.h" | xargs clang-format -i` for formatting touched C++ files.
 - For crash debugging, check serial logs, internal heap with `ESP.getFreeHeap()` and `ESP.getMaxAllocHeap()`, task stack high-water marks, and whether cache files need clearing. On S3 targets, also inspect PSRAM free space and largest allocatable block; abundant PSRAM does not prove that internal-RAM or DMA-capable allocations can succeed.
 - Hardware verification should mention the concrete device path to test, expected UI/log behavior, and any cache reset needed.
 
-## Local X3 Build And Emulator Workflow
+## Build And Run On The MacBook
 
 This fork is customized for an Xteink X3 (ESP32-C3). Changes are tested in eink-qemu, which runs the real firmware binary. Everything for this lives in `.dev/`. Git tracks the scripts and test books; `.dev/.gitignore` skips downloaded binaries, generated files, SD cards, and personal books.
 
 - Fresh clone: `.dev/scripts/setup.sh` (Apple silicon Mac with Homebrew) downloads and verifies the emulator and CrossPoint, and creates everything else that is not tracked. It is safe to rerun.
-- Build: `.dev/scripts/build.sh` (defaults to `-e default`; extra arguments go to `pio run`).
+- Build: `.dev/scripts/build.sh`. It builds the X3/X4 target (`default`) unless `-e` names another.
 - Try it: `.dev/scripts/emu.sh window` opens the latest build. Arrows navigate, Enter selects, Backspace goes back, P is power. Firmware logs go to stdout.
 - Check it from a script: `.dev/scripts/emu.sh snap wait:9 press:confirm wait:4 shot:home.png` runs headless on throwaway copies; screenshots and the log go to `.dev/shots/`. Keys: `back confirm left right up down power`. On a fresh SD card, the What's New screen takes the first key press.
 - Compare with CrossPoint: add `crosspoint` after `window` or `snap`.
+- Flash the real X3 over USB, only when the user asks: `.dev/scripts/build.sh -t upload`. Read its logs with `~/.platformio/penv/bin/pio device monitor`.
 - New SD card: `.dev/scripts/emu.sh sd NAME [BOOKS_DIR]` (default `.dev/books/`). It never overwrites a card. `window` and `snap` use `crossink.img` and `crosspoint.img`; keep one card per firmware so their caches do not mix.
 
 | `.dev/` path | In git | Contents |
@@ -187,7 +182,7 @@ This fork is customized for an Xteink X3 (ESP32-C3). Changes are tested in eink-
 | `downloads/` | no | Original emulator archive |
 | `venv/` | no | Python packages for the repo's font and icon scripts, plus clang-format 21 as used by CI |
 
-- Use `build.sh`, not bare `pio run`. The build runs PlatformIO twice and both passes must use pioarduino core 6.1.19, as in `.github/actions/setup-platformio`. Newer cores replace SCons mid-build and fail with `No module named 'SCons.Tool.FortranCommon'`. If that returns, check `~/.platformio/penv/bin/pio --version`.
+- Why the version is pinned: the build runs PlatformIO twice, and both passes must use pioarduino core 6.1.19, as in `.github/actions/setup-platformio`. Newer cores replace SCons mid-build and fail with `No module named 'SCons.Tool.FortranCommon'`. If that returns, check `~/.platformio/penv/bin/pio --version`.
 - Before running font, icon, or formatting scripts: `export PATH="$PWD/.dev/venv/bin:$PATH"`. Then `bin/clang-format-fix -g` formats modified tracked files. Icon scripts also need `rsvg-convert` (`brew install librsvg`), and Tabler icons need `git submodule update --init --depth 1 assets/tabler-icons`. Do not put this venv on `PATH` for builds.
 - The emulator only has the ESP32-C3 (`riscv32`) binary: X3/X4 images run, ESP32-S3 images (X4 Classic, X4 Pro, Sticky) do not.
 - Flash budget: the unmodified v2.1.0 `default` build is 6,202,496 of 6,553,600 bytes, about 350 KB free. Check the size line at the end of the build when adding features or assets.

@@ -8,8 +8,10 @@ Refer to https://freeink.org/llms.txt for guidance.
 
 ## Simulator
 
+On the maintainer's MacBook, use the X3 emulator (`.dev/scripts/emu.sh`, see `AGENTS.md`). The notes below are about the separate native simulator, which is not set up there.
+
 - Simulator patches belong in the adjacent `crossink-simulator` repo.
-- The valid local simulator env in this repo is `simulator`, and `pio run -e simulator` currently builds cleanly.
+- The native simulator env in this repo is `simulator`.
 - The simulator `PNGdec` stub in `crossink-simulator/src/PNGdec.h` needs to mirror the real API shape used by app code, including `hasAlpha()` and `getTransparentColor()`, even though decode still fails intentionally.
 - Known simulator limits:
   - No image rendering: `platformio.ini` ignores `hal`, `PNGdec`, and `JPEGDEC`, so image decoders are intentionally absent.

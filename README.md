@@ -129,6 +129,10 @@ for installing and using extensions. Plugin authors can use the separate
 
 ## Development quick start
 
+> **This fork, on an Apple silicon Mac:** run `.dev/scripts/setup.sh` once, `.dev/scripts/build.sh` to build
+> for the X3/X4, and `.dev/scripts/emu.sh window` to run it in the emulator. Do not call `pio` directly:
+> versions other than 6.1.19 break the build. The commands below are the upstream instructions.
+
 CrossInk uses PlatformIO for building and flashing firmware. See [Getting Started](./docs/development/getting-started.md) for prerequisites, clone setup, and validation commands.
 
 ### Nix/NixOS
