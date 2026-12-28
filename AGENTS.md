@@ -164,6 +164,34 @@ SDK.
 - For crash debugging, check serial logs, internal heap with `ESP.getFreeHeap()` and `ESP.getMaxAllocHeap()`, task stack high-water marks, and whether cache files need clearing. On S3 targets, also inspect PSRAM free space and largest allocatable block; abundant PSRAM does not prove that internal-RAM or DMA-capable allocations can succeed.
 - Hardware verification should mention the concrete device path to test, expected UI/log behavior, and any cache reset needed.
 
+## Local X3 Build And Emulator Workflow
+
+This fork is customized for an Xteink X3 (ESP32-C3). Changes are tested in eink-qemu, which runs the real firmware binary. Everything for this lives in `.dev/`. Git tracks the scripts and test books; `.dev/.gitignore` skips downloaded binaries, generated files, SD cards, and personal books.
+
+- Fresh clone: `.dev/scripts/setup.sh` (Apple silicon Mac with Homebrew) downloads and verifies the emulator and CrossPoint, and creates everything else that is not tracked. It is safe to rerun.
+- Build: `.dev/scripts/build.sh` (defaults to `-e default`; extra arguments go to `pio run`).
+- Try it: `.dev/scripts/emu.sh window` opens the latest build. Arrows navigate, Enter selects, Backspace goes back, P is power. Firmware logs go to stdout.
+- Check it from a script: `.dev/scripts/emu.sh snap wait:9 press:confirm wait:4 shot:home.png` runs headless on throwaway copies; screenshots and the log go to `.dev/shots/`. Keys: `back confirm left right up down power`. On a fresh SD card, the What's New screen takes the first key press.
+- Compare with CrossPoint: add `crosspoint` after `window` or `snap`.
+- New SD card: `.dev/scripts/emu.sh sd NAME [BOOKS_DIR]` (default `.dev/books/`). It never overwrites a card. `window` and `snap` use `crossink.img` and `crosspoint.img`; keep one card per firmware so their caches do not mix.
+
+| `.dev/` path | In git | Contents |
+| --- | --- | --- |
+| `scripts/` | yes | `setup.sh`, `build.sh`, `emu.sh`, and the PlatformIO version pin |
+| `firmware/` | no | Reference firmware (CrossPoint 2.1.0 for X3/X4) |
+| `flash/` | no | Generated flash images; safe to delete |
+| `sd/` | no | Emulated SD cards; these hold settings and reading progress |
+| `books/` | test books only | EPUBs copied onto new cards |
+| `shots/` | no | Screenshots and logs from `snap`; safe to delete |
+| `qemu/` | no | The emulator; see `qemu/EINK-QEMU.md` |
+| `downloads/` | no | Original emulator archive |
+| `venv/` | no | Python packages for the repo's font and icon scripts, plus clang-format 21 as used by CI |
+
+- Use `build.sh`, not bare `pio run`. The build runs PlatformIO twice and both passes must use pioarduino core 6.1.19, as in `.github/actions/setup-platformio`. Newer cores replace SCons mid-build and fail with `No module named 'SCons.Tool.FortranCommon'`. If that returns, check `~/.platformio/penv/bin/pio --version`.
+- Before running font, icon, or formatting scripts: `export PATH="$PWD/.dev/venv/bin:$PATH"`. Then `bin/clang-format-fix -g` formats modified tracked files. Icon scripts also need `rsvg-convert` (`brew install librsvg`), and Tabler icons need `git submodule update --init --depth 1 assets/tabler-icons`. Do not put this venv on `PATH` for builds.
+- The emulator only has the ESP32-C3 (`riscv32`) binary: X3/X4 images run, ESP32-S3 images (X4 Classic, X4 Pro, Sticky) do not.
+- Flash budget: the unmodified v2.1.0 `default` build is 6,202,496 of 6,553,600 bytes, about 350 KB free. Check the size line at the end of the build when adding features or assets.
+
 ## Generated Files
 
 - Do not edit generated files directly.
