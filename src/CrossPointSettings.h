@@ -584,9 +584,10 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
   // Legacy shared side-button long action, retained for migration only.
   uint8_t sideButtonLongPress = SIDE_LONG_CHAPTER_SKIP;
   uint8_t sideButtonUpShort = PREVIOUS_PAGE;
-  uint8_t sideButtonUpLong = SIDE_PREVIOUS_CHAPTER;
+  // No long action by default: that lets a side button turn the page on press instead of on release.
+  uint8_t sideButtonUpLong = IGNORE;
   uint8_t sideButtonDownShort = PAGE_TURN;
-  uint8_t sideButtonDownLong = SIDE_NEXT_CHAPTER;
+  uint8_t sideButtonDownLong = IGNORE;
   // Front button remap (logical -> hardware)
   // Used by MappedInputManager to translate logical buttons into physical front buttons.
   uint8_t frontButtonBack = FRONT_HW_BACK;

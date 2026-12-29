@@ -757,11 +757,11 @@ bool CrossPointSettings::fromJson(JsonVariantConst doc, bool importingCrossPoint
     needsResave = true;
   }
   if (doc["sideButtonUpLong"].isNull()) {
-    sideButtonUpLong = legacyLongAction(true);
+    if (!doc["sideButtonLongPress"].isNull()) sideButtonUpLong = legacyLongAction(true);
     needsResave = true;
   }
   if (doc["sideButtonDownLong"].isNull()) {
-    sideButtonDownLong = legacyLongAction(false);
+    if (!doc["sideButtonLongPress"].isNull()) sideButtonDownLong = legacyLongAction(false);
     needsResave = true;
   }
 
