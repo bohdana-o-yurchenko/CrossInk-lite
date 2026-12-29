@@ -567,7 +567,8 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
   // X4 Pro capacitive Home-key actions. Values below SHORT_PWRBTN_COUNT map
   // directly to the matching power-button shortcut action.
   uint8_t homeButtonTapAction = HOME_BUTTON_BACK_HOME;
-  uint8_t homeButtonDoubleTapAction = HOME_BUTTON_TOGGLE_FRONTLIGHT;
+  // Must be valid on readers without a light; otherwise every load repairs it and rewrites the file.
+  uint8_t homeButtonDoubleTapAction = HOME_BUTTON_BACK_HOME;
   uint8_t homeButtonLongPressAction = HOME_BUTTON_READER_MENU;
   // Home-key devices can lock the capacitive Home key while a reader page is
   // active. Reader menus temporarily override this without changing the value.

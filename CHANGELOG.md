@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+- Stop rewriting the settings file on every start. With default settings the reader saved an unchanged file each time it booted or woke.
+
 ## [v2.1.0] - 2026-12-22
 
 ### Added

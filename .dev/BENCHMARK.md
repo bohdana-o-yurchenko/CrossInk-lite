@@ -19,6 +19,8 @@ saved as `baseline` and `--report` shows them instead of the original baseline.
 | Get numbers worth keeping (about 2 minutes) | `.dev/scripts/bench.sh --runs 3 --label my-change` |
 | Test one book only | `.dev/scripts/bench.sh --label my-change dracula` |
 | Skip the build, if the code has not changed | `.dev/scripts/bench.sh --no-build --label my-change` |
+| Test other settings | `.dev/scripts/bench.sh --no-build --label my-change --settings FILE.json` |
+| Measure only sleep, wake, boot, and reopening | `.dev/scripts/bench.sh --label my-change --parts power` |
 | See the latest results for a label again | `.dev/scripts/bench.sh --report --label my-change` |
 | See the original numbers | `.dev/scripts/bench.sh --report` |
 
@@ -32,6 +34,11 @@ A book is named by its file in `.dev/books/`, without `.epub`. By default the sc
 3. Compare it with `.dev/scripts/bench.sh --report`.
 
 Repeats differ by up to 0.06 s, so ignore smaller differences.
+
+## Check that the settings file is never written
+
+`.dev/scripts/settings_check.sh` puts a marked settings file on a card, then boots, reads, opens the Library, sleeps, and
+wakes, and compares the file after each step. It takes under a minute; `--no-build` skips the build.
 
 ## Read the results
 

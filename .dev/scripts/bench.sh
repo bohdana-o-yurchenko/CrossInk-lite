@@ -1,6 +1,7 @@
 #!/bin/sh
 # Time every operation of the reader in the emulator and append the results to .dev/bench/results.csv.
 #   bench.sh [--runs N] [--label NAME] [--no-build] [BOOK...]   run (default: 1 run, label "baseline")
+#            [--settings FILE.json] [--parts reading,pictures,power]   test other settings, or only some operations
 #   bench.sh --report [--label NAME]                            print the latest results again
 # One run takes about a minute and repeats within 0.06 s; use --runs 3 for numbers worth keeping.
 # BOOK is a file name in .dev/books without .epub (default: Dracula and both Monte Cristos).
@@ -12,7 +13,7 @@ build=1; report=0; books=0
 for arg; do
   shift
   case "$arg" in
-    -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
     --no-build) build=0; continue ;;
     --report) build=0; report=1 ;;
     -*) skip=1 ;;

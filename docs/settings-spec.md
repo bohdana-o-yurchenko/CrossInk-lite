@@ -20,7 +20,7 @@ Sources: defaults in `src/CrossPointSettings.h`, allowed values in `src/Settings
 - One JSON object. Values are numbers unless noted; switches are `0` or `1`.
 - A missing key uses its default, so a file with only the changed keys is valid.
 - A number outside its range is moved to the nearest limit. An unknown choice falls back to the default.
-- An unknown key is ignored. v2.1.0 also deletes it, because it rewrites the file (see [Known problems](#known-problems)).
+- An unknown key is ignored. It is lost when the firmware next saves the file.
 - The file is read once, at boot.
 
 ## Effect on the page
@@ -225,11 +225,3 @@ The firmware writes these itself: `clockHasBeenSynced`, `clockDateHasBeenSynced`
 
 **Render mode** is not a preference. If a chapter does not fit into memory, the firmware tries Balanced, then Light, then Safe
 Mode, and saves the one that worked. See [EPUB Render Modes](./epub-render-modes.md).
-
-## Known problems
-
-- **The file is rewritten on every boot.** An empty `deviceName`, which is the default, counts as too short, and that
-  requests a save (`src/CrossPointSettings.cpp:624`). Checked in the X3 emulator: with a name of two letters or more and
-  `homeButtonDoubleTapAction` set to `23`, the file stays untouched.
-- **`homeButtonDoubleTapAction` defaults to `24`** (toggle the light), which is not allowed on a reader without a light. The
-  first load changes it to `23` and saves.

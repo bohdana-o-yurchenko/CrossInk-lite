@@ -218,13 +218,16 @@ class Session:
         shutil.rmtree(self.dir)
 
 
-def prepare_book(book, flash):
+def prepare_book(book, flash, settings=None):
     """One card per book, so every book is the only one in the file list."""
     folder = os.path.join(WORK, book)
     os.makedirs(folder)
     shutil.copy(os.path.join(DEV, "books", book + ".epub"), folder)
     card = os.path.join(WORK, book + ".img")
     subprocess.run([sys.executable, os.path.join(DEV, "qemu", "eink-qemu", "mksd.py"), card, "2050", folder], check=True)
+    if settings:
+        subprocess.run(["mmd", "-i", card + "@@1M", "::/.crosspoint"], check=True)
+        subprocess.run(["mcopy", "-i", card + "@@1M", settings, "::/.crosspoint/crossink-settings.json"], check=True)
     session = Session(book, "prepare", 0, flash, card)
     try:
         session.prepare(os.path.join(WORK, book + ".flash"), card)
@@ -274,6 +277,8 @@ def main():
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--label", default="baseline")
     parser.add_argument("--report", action="store_true")
+    parser.add_argument("--settings", help="crossink-settings.json to test with")
+    parser.add_argument("--parts", default="reading,pictures,power", help="comma-separated, to measure only some operations")
     args = parser.parse_args()
     if args.report:
         with open(CSV, newline="") as f:
@@ -296,10 +301,10 @@ def main():
                     os.path.join(root, ".pio", "build-bench", "default"), flash, "--machine", "x3"],
                    check=True, stdout=subprocess.DEVNULL)
     rows, failed = [], False
-    parts = ["reading", "pictures", "power"]
+    parts = args.parts.split(",")
     os.nice(10)    # keep the Mac usable meanwhile; the measurements run on the reader's clock and do not notice
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 4)) as pool:
-        jobs = {pool.submit(prepare_book, book, flash): (book, "prepare", 0) for book in args.books}
+        jobs = {pool.submit(prepare_book, book, flash, args.settings): (book, "prepare", 0) for book in args.books}
         while jobs:
             for job in wait(jobs, return_when=FIRST_COMPLETED).done:
                 book, part, run = jobs.pop(job)
