@@ -3,7 +3,8 @@
 Goal: a reader for one Xteink X3 with four screens (Home, Library, Reader, Stats) that feels fast. The [README](README.md)
 describes the end result. This file covers the order of work, what has been measured, and what still needs a decision.
 
-**Now:** phase 0 is done, and the emulator baseline is recorded. Next in phase 1: the same measurements on the real X3.
+**Now:** phase 0 is done. The speed changes of 1.3 are built and measured in the emulator. Next: judge them on the real X3
+(1.2 and the open items in 1.3), then start the strip-down with step 2 of the settings.
 
 ## What the first measurements say
 
@@ -104,14 +105,30 @@ Question to answer: can this firmware feel fast on the X3, and what does it take
 One change at a time, measured before and after, in its own commit. Changes that affect how the screen looks are judged
 on the real device, because the emulator cannot show whether ghosting is acceptable.
 
-- [ ] Try the two existing options first: Quick Resume and short-press wake.
-- [ ] Fix the settings rewrite on every boot. The cause is known, see step 1 under [Settings: read-only](#settings-read-only).
-- [ ] Remove the splash screen.
-- [ ] Make loading and saving reading statistics faster, then check whether the loading popup is gone. A book without
-      saved statistics is looked up under eight older file names first, about 16 ms each.
-- [ ] Try a lighter screen clean on open and wake.
-- [ ] Compare reading with and without text smoothing.
-- [ ] Turn pages on button press.
+- [x] Measure the two existing options: Quick Resume and short-press wake. Both work; they are not the default yet, see
+      [Open decisions](#open-decisions).
+- [x] Fix the settings rewrite on every boot. `.dev/scripts/settings_check.sh` proves it.
+- [x] Remove the splash screen, and custom boot pictures with it.
+- [x] Look for old statistics files once instead of eight times. The loading popup is still there for the picture book,
+      which takes longer than 300 ms to open for other reasons.
+- [x] Lighter screen clean when opening a book. **Check ghosting on the real X3.** Waking without Quick Resume still does the
+      full clean, because the sleep picture has to be removed.
+- [x] Measure reading without text smoothing. The choice needs the real screen.
+- [x] Turn pages on button press. The front buttons already did; the side buttons now do too, and lost their long press.
+      A settings file that names `sideButtonUpLong` or `sideButtonDownLong` keeps the old behavior.
+
+Measured in the emulator with Dracula, median of 3, seconds until visible / finished:
+
+| Change | Operation | Before | After |
+| --- | --- | --- | --- |
+| No splash screen | Boot to Home | 4.09 / 5.03 | 2.42 / 3.56 |
+| | Boot with a book in progress | 4.40 / 6.52 | 2.72 / 4.85 |
+| Statistics lookup | Open a book, first time | 7.26 / 7.26 | 7.17 / 7.17 |
+| Lighter clean | Open a book, already prepared | 1.42 / 3.54 | 0.93 / 1.42 |
+| Quick Resume (`sleepScreen` 9) | Sleep | 2.02 / 3.40 | 0.93 / 1.24 |
+| | Wake up to the page | 2.07 / 4.21 | 1.68 / 2.18 |
+| Quick Resume and short-press wake (`shortPwrBtn` 1) | Wake up to the page | 2.07 / 4.21 | 1.30 / 1.79 |
+| No text smoothing (`textAntiAliasing` 0) | Next page | 0.66 / 1.15 | 0.58 / 0.58 |
 
 Proposed targets, to be corrected once the real baseline exists:
 
@@ -153,7 +170,7 @@ app exists. All keys, defaults, and effects are in [docs/settings-spec.md](docs/
 
 Each step is one commit. The order matters: the screens go before the code they call.
 
-- [ ] **1. Stop the rewrite on every boot.** Cause: the empty default `deviceName` counts as too short and requests a save
+- [x] **1. Stop the rewrite on every boot.** Cause: the empty default `deviceName` counts as too short and requests a save
       (`src/CrossPointSettings.cpp:624`). Accept an empty name, and give `homeButtonDoubleTapAction` a default that is valid
       without a light. This is the same item as in 1.3.
 - [ ] **2. Remove settings from inside a book.**
