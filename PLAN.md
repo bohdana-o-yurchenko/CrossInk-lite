@@ -105,8 +105,8 @@ Question to answer: can this firmware feel fast on the X3, and what does it take
 One change at a time, measured before and after, in its own commit. Changes that affect how the screen looks are judged
 on the real device, because the emulator cannot show whether ghosting is acceptable.
 
-- [x] Measure the two existing options: Quick Resume and short-press wake. Both work; they are not the default yet, see
-      [Open decisions](#open-decisions).
+- [x] Measure the two existing options: Quick Resume and short-press wake. Both work. **Decided for now:** keep the sleep
+      picture and the long press to wake.
 - [x] Fix the settings rewrite on every boot. `.dev/scripts/settings_check.sh` proves it.
 - [x] Remove the splash screen, and custom boot pictures with it.
 - [x] Look for old statistics files once instead of eight times. The loading popup is still there for the picture book,
@@ -114,8 +114,8 @@ on the real device, because the emulator cannot show whether ghosting is accepta
 - [x] Lighter screen clean when opening a book. **Check ghosting on the real X3.** Waking without Quick Resume still does the
       full clean, because the sleep picture has to be removed.
 - [x] Measure reading without text smoothing. The choice needs the real screen.
-- [x] Turn pages on button press. The front buttons already did; the side buttons now do too, and lost their long press.
-      A settings file that names `sideButtonUpLong` or `sideButtonDownLong` keeps the old behavior.
+- [x] Turn pages on button press: tried for the side buttons and **reverted**. Holding a side button skips a chapter, so a
+      short press has to wait for the release. The front buttons have no long press and already turn on press.
 
 Measured in the emulator with Dracula, median of 3, seconds until visible / finished:
 
@@ -135,8 +135,8 @@ Proposed targets, to be corrected once the real baseline exists:
 | Operation | Visible now (emulator) | Target |
 | --- | --- | --- |
 | Cold boot to Home | 4.1 s | 2.0 s |
-| Sleep, until fully asleep | 3.4 s | 1.2 s |
-| Wake up to the page | 2.1 s | 1.5 s |
+| Sleep, until fully asleep | 3.4 s | open: 1.2 s needs Quick Resume |
+| Wake up to the page | 2.1 s | open: 1.5 s needs Quick Resume and short-press wake |
 | Open a prepared book | 1.4 s | 1.0 s |
 | Close a book | 0.8 s | 0.8 s |
 | Next page or chapter | 0.7 s | 0.6 s |
@@ -191,6 +191,9 @@ Each step is one commit. The order matters: the screens go before the code they 
     managing Wi-Fi, fonts, and languages. Existing calibration and Wi-Fi data keep working.
   - Firmware installation from the card then exists only as recovery (hold Up while powering on). **Check that on the real
     X3 before this step.**
+  - Flashing over the USB cable does not use the settings screens, so it stays available, unless my X3 is one of the readers
+    sold with USB data turned off (see [installation](docs/installation.md#usb-locked-devices)). **Check that too:** flash
+    once over the cable before this step.
 - [ ] **5. Make writing impossible.** Delete `saveToFile` and `toJson` from `CrossPointSettings` and give the rest of the code
       read-only access, so a forgotten writer does not compile. Delete the import of old formats and the keys that have no
       effect on the X3.
@@ -273,8 +276,9 @@ Everything the reader no longer does. Build in this order, because each part is 
 
 | Decision | Needed by | Suggestion |
 | --- | --- | --- |
-| During sleep: keep the page, or show a picture? | 1.3 | Keep the page; it is the biggest gain measured |
-| Smooth text, or faster page turns? | 1.3 | Compare on the real screen |
+| During sleep: keep the page, or show a picture? | Decided for now | Keep the picture. Revisit if sleep and wake still feel slow |
+| Wake on a short or a long press? | Decided for now | Long press |
+| Smooth text, or faster page turns? | Deferred | Compare on the real screen. Smoothing stays on until then |
 | Which numbers belong on the Stats screen? | 1.4 | Start with this book and all books: time read, pages, days |
 | Which font and size? | 1.4 | Choose one and remove the rest |
 | How do books reach the reader without Wi-Fi? | 1.4 | USB cable: the firmware already has a USB file transfer that works without Wi-Fi. Measure its speed first; the fallback is moving the SD card to the laptop |
