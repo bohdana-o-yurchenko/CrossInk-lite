@@ -2,6 +2,7 @@
 
 ### Changed
 
+- Show an already prepared book about 0.5 seconds sooner on X3, and finish drawing it 2 seconds sooner, by skipping the full screen clean.
 - Open a book that has no saved statistics about 0.1 seconds sooner by looking for old statistics files only once.
 
 ### Removed

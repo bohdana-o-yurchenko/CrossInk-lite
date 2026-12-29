@@ -30,7 +30,10 @@ static bool isImagePreviewFile(const std::string& path) {
 }
 
 int ReaderActivity::initialRefreshCountdown() const {
-  if (!allowFastInitialRefresh) return 0;
+  // Opening from Home or the Library on an X3 is an ordinary black-and-white transition: the controller still holds the
+  // previous screen, so the first page needs no full clean. A popup drawn in between still gets one.
+  const bool cleanPreviousScreen = fromBookSelection && gpio.deviceIsX3() && !openingFeedback.hasDrawnOpeningNotice();
+  if (!allowFastInitialRefresh && !cleanPreviousScreen) return 0;
 
   const int refreshFrequency = SETTINGS.getRefreshFrequency();
   return refreshFrequency > 1 ? refreshFrequency : 2;
