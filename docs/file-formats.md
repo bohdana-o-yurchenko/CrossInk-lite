@@ -234,13 +234,9 @@ No EPUB cache reset is needed.
 ### Version 2
 
 `ImageFolderIndex` (`src/activities/boot_sleep/ImageFolderIndex.{h,cpp}`) keeps
-a compact, rebuildable index per indexed folder. It backs both the sleep-image
-folder and the boot-screen folder (`/bootscreen` or `/.bootscreen`); the
-directory name predates the boot-screen use and was kept as-is so existing
-sleep caches aren't orphaned by an unrelated rename. The index uses only one
+a compact, rebuildable index per sleep-image folder. The index uses only one
 fixed-size filename record at a time in RAM. `bmp` contains BMP files and `all`
-contains BMP and PNG files (sleep's Page Overlay mode only; the boot screen is
-BMP-only and always uses a `bmp` index). The `validated` header flag means BMP
+contains BMP and PNG files (Page Overlay mode only). The `validated` header flag means BMP
 headers were checked while rebuilding after a failed render.
 
 Version 2 appends an ordered folder fingerprint to the packed header; version 1

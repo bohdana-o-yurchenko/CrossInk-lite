@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Removed
+
+- Remove the splash screen and custom boot pictures. The reader shows Home or your page directly, about 1.7 seconds sooner after power-on.
+
 ### Fixed
 
 - Stop rewriting the settings file on every start. With default settings the reader saved an unchanged file each time it booted or woke.

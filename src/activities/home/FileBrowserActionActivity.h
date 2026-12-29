@@ -26,8 +26,6 @@ enum class FileBrowserAction : int {
   EpubRenderMode = 13,
   ResetReaderSettings = 14,
   SendNearby = 15,
-  PinBootFavorite = 16,
-  UnpinBootFavorite = 17,
   Rename = 18,
   ReadingStats = 19,
   ToggleBookStatsTracking = 20,

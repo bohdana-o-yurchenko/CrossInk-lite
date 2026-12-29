@@ -22,10 +22,7 @@
 namespace ImageFolderIndex {
 namespace {
 
-// Shared by sleep-image and boot-screen folders: both are small, infrequently
-// rebuilt rotations, so one cache directory (keyed by a hash of each indexed
-// folder's path) is simpler than splitting per subsystem. The name predates
-// the boot-screen use and is kept to avoid orphaning existing sleep caches.
+// One cache file per indexed sleep-image folder, named by a hash of its path.
 constexpr char INDEX_DIR[] = "/.crosspoint/sleep-image-index";
 constexpr char INDEX_MAGIC[] = {'C', 'S', 'I', 'X'};
 constexpr uint8_t INDEX_VERSION = 2;
@@ -129,16 +126,13 @@ bool pathHasPrefix(std::string_view path, std::string_view folder, const bool ig
 bool pathsIntersect(std::string_view a, std::string_view b) { return pathHasPrefix(a, b) || pathHasPrefix(b, a); }
 
 // Folders this module indexes: the configurable sleep-image folder plus the
-// two fixed-name folders (sleep and boot-screen). Boot-screen has no
-// configurable folder, unlike sleep's preferredSleepFolderPath.
+// fixed-name sleep folders.
 bool isTrackedImageFolderPath(std::string_view path) {
   if (path.empty()) return false;
   const auto& preferredSleep = APP_STATE.preferredSleepFolderPath;
   return pathsIntersect(path, preferredSleep) || pathHasPrefix(path, "/.sleep", true) ||
          pathHasPrefix("/.sleep", path, true) || pathHasPrefix(path, "/sleep", true) ||
-         pathHasPrefix("/sleep", path, true) || pathHasPrefix(path, "/.bootscreen", true) ||
-         pathHasPrefix("/.bootscreen", path, true) || pathHasPrefix(path, "/bootscreen", true) ||
-         pathHasPrefix("/bootscreen", path, true);
+         pathHasPrefix("/sleep", path, true);
 }
 
 bool makeCachePath(const std::string& directory, const bool includePng, char* output, const size_t outputSize) {
@@ -421,17 +415,6 @@ bool selectFromCache(const std::string& directory, const bool includePng, const 
 }
 
 }  // namespace
-
-bool resolveBootScreenDirectory(std::string& directory) {
-  char resolvedPath[256] = {};  // FAT long filenames are at most 255 bytes.
-  if (!FsHelpers::resolveRootDirectoryIgnoreCase("/.bootscreen", resolvedPath, sizeof(resolvedPath)) &&
-      !FsHelpers::resolveRootDirectoryIgnoreCase("/bootscreen", resolvedPath, sizeof(resolvedPath))) {
-    return false;
-  }
-
-  directory = resolvedPath;
-  return true;
-}
 
 bool select(const std::string& directory, const bool includePng, const bool validateBmpHeaders,
             const uint16_t* recentIndices, const uint8_t recentCapacity, const uint8_t recentPos,

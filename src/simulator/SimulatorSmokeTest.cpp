@@ -6084,9 +6084,8 @@ class SimulatorSmokeTest {
            expectedBaseSettingsCapacity, base.capacity());
     }
     const auto device = buildSystemDeviceSettingsList(all);
-    if (device.size() < 3 || device[1].nameId != StrId::STR_TIME_TO_SLEEP ||
-        device[2].nameId != StrId::STR_CUSTOM_BOOTSCREEN) {
-      fail("Custom bootscreen setting order mismatch");
+    if (device.size() < 2 || device[1].nameId != StrId::STR_TIME_TO_SLEEP) {
+      fail("Device setting order mismatch");
     }
     JsonDocument original;
     SETTINGS.toJson(original);
@@ -6155,17 +6154,14 @@ class SimulatorSmokeTest {
     }
     SETTINGS.previousPageGesture = CrossPointSettings::SWIPE_ONLY;
     SETTINGS.pageTurnGesture = CrossPointSettings::TAP_ONLY;
-    SETTINGS.customBootscreenEnabled = 0;
     SETTINGS.tapToHideStatusBar = 0;
     JsonDocument saved;
     SETTINGS.toJson(saved);
     SETTINGS.previousPageGesture = CrossPointSettings::TAP_AND_SWIPE;
-    SETTINGS.customBootscreenEnabled = 1;
     SETTINGS.tapToHideStatusBar = 1;
     SETTINGS.fromJson(saved.as<JsonVariantConst>());
     if (SETTINGS.previousPageGesture != CrossPointSettings::SWIPE_ONLY ||
-        SETTINGS.pageTurnGesture != CrossPointSettings::TAP_ONLY || SETTINGS.customBootscreenEnabled ||
-        SETTINGS.tapToHideStatusBar) {
+        SETTINGS.pageTurnGesture != CrossPointSettings::TAP_ONLY || SETTINGS.tapToHideStatusBar) {
       fail("Reader controls settings round-trip mismatch");
     }
     constexpr char CROSSINK_SETTINGS_FILE_BAK[] = "/.crosspoint/crossink-settings.json.bak";

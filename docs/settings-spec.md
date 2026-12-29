@@ -114,7 +114,7 @@ These also apply to Home, Library, and Stats.
 | `dateFormat` | `0` Jan 01, 2026; `1` 01 Jan 2026; `2` M/D/Y; `3` D/M/Y; `4` Y/M/D; `5` M/D; `6` D/M; `7` Jan 01; `8` 01 Jan (`0`) | Date |
 | `dateSeparator` | `0` period, `1` hyphen, `2` slash (`2`) | Sign in the numeric dates |
 
-## Sleep, wake, and boot
+## Sleep and wake
 
 | Key | Values (default) | What it does |
 | --- | --- | --- |
@@ -123,7 +123,6 @@ These also apply to Home, Library, and Stats.
 | `sleepScreenCoverMode` | `0` fit, `1` crop (`0`) | Cover size |
 | `sleepScreenCoverFilter` | `0` gray, `1` black and white, `2` inverted (`0`) | Cover colors |
 | `sleepTimeoutMinutes` | `1`–`30`, `31` never (`10`) | Idle time before sleep |
-| `customBootscreenEnabled` | `0`, `1` (`1`) | Shows an own boot picture, if there is one |
 
 ## Buttons
 
@@ -219,7 +218,7 @@ The firmware writes these itself: `clockHasBeenSynced`, `clockDateHasBeenSynced`
 | `<book cache>/dictionary.bin` | Per book: dictionary |
 | `<book cache>/reading_stats_off` | Per book: no statistics |
 | `/.crosspoint/dictionary.bin` | Global dictionary |
-| `/.crosspoint/state.json` | Chosen sleep and boot pictures, folder to prepare while charging; the rest is state |
+| `/.crosspoint/state.json` | Chosen sleep pictures, folder to prepare while charging; the rest is state |
 | `/.crosspoint/wifi.json`, `opds.json`, `koreader.json` | Accounts |
 | Screen calibration (`lib/ScreenCalibration`) | Usable area behind the bezel. Changes the text area, so it is **Layout**. |
 

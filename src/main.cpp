@@ -109,7 +109,6 @@ inline esp_sleep_wakeup_cause_t esp_sleep_get_wakeup_cause() { return ESP_SLEEP_
 #include "activities/Activity.h"
 #include "activities/ActivityManager.h"
 #include "activities/boot_sleep/ChargingBookPreparation.h"
-#include "activities/boot_sleep/ImageFolderIndex.h"
 #include "activities/home/BookActions.h"
 #include "activities/reader/KOReaderSyncActivity.h"
 #include "activities/reader/ReaderUtils.h"
@@ -388,8 +387,8 @@ constexpr uint32_t SILENT_READER_PAGE_BUILD_AUTO_TURN = 1U << 0;
 constexpr uint32_t NETWORK_RENDER_TASK_STACK_BYTES = 8192;
 
 // How the device is coming back to life, resolved once at boot. Both resume
-// flows suppress the splash and leave the panel holding its pre-boot frame; a
-// plain boot shows the splash. See setup() for the resolution.
+// flows leave the panel holding its pre-boot frame until their first paint.
+// There is no splash: the first thing drawn is the page or Home.
 using BootResume = SleepWakePolicy::Resume;
 
 // Latched true once enterDeepSleep() commits to sleeping, before it tears down
@@ -1335,10 +1334,6 @@ static void sleepWithChargingPreparation(SleepRequest request) {
   if (!cableBoot) APP_STATE.lastSleepFromReader = activityManager.isReaderActivity();
 
   const bool isQuickResumeSleep = SETTINGS.usesQuickResumeSleep(request.allowsTimeoutQuickResume());
-  // Every sleep mode leaves a complete retained frame on the e-ink panel. Keep
-  // it visible until the first useful reader or Home paint replaces it.
-  APP_STATE.showBootScreen = false;
-
   // Commit to sleeping before goToSleep() runs the outgoing activity's onExit():
   // a WiFi activity would otherwise silentRestart() here and reboot instead.
   deepSleepInProgress = true;
@@ -1895,31 +1890,20 @@ void setup() {
     APP_STATE.quickLockRestoreFrontlight = false;
     APP_STATE.saveToFile();
   }
-  // A boot-screen folder or an explicitly selected BMP opts a reader into
-  // seeing its boot image after a power-button wake as well as a cold boot.
-  // Without either, retain the fast splashless resume path.
-  bool hasBootScreenDirectory = false;
-  bool hasPinnedBootScreen = false;
-  if (SETTINGS.customBootscreenEnabled && isSleepWake && !APP_STATE.showBootScreen) {
-    std::string bootScreenDirectory;
-    hasBootScreenDirectory = ImageFolderIndex::resolveBootScreenDirectory(bootScreenDirectory);
-    hasPinnedBootScreen = !APP_STATE.favoriteBootImagePath.empty() &&
-                          FsHelpers::hasBmpExtension(APP_STATE.favoriteBootImagePath) &&
-                          Storage.exists(APP_STATE.favoriteBootImagePath.c_str());
-  }
-  const bool skipSplashOnWake =
-      isSleepWake && !APP_STATE.showBootScreen && !hasBootScreenDirectory && !hasPinnedBootScreen;
-  const BootResume resume = isNetworkResume    ? BootResume::Network
-                            : isSilentReboot   ? BootResume::Silent
-                            : skipSplashOnWake ? BootResume::SplashlessWake
-                                               : BootResume::Splash;
+  // Everything that is not a restart starts without a splash, so the panel keeps its old image until the first useful
+  // paint. That first paint also cleans the panel.
+  const BootResume resume = isNetworkResume  ? BootResume::Network
+                            : isSilentReboot ? BootResume::Silent
+                                             : BootResume::Fresh;
   bool isUc8279X3 = false;
 #ifndef SIMULATOR
   isUc8279X3 = gpio.deviceIsX3() && BoardConfig::ACTIVE.board == BoardConfig::Board::XteinkX3Uc8279;
 #endif
-  const bool hasValidSleepFrame = resume == BootResume::SplashlessWake && isUc8279X3 && preflightSleepFrameBuffer();
+  // Only a wake can still show the saved frame.
+  const bool freshWake = resume == BootResume::Fresh && isSleepWake;
+  const bool hasValidSleepFrame = freshWake && isUc8279X3 && preflightSleepFrameBuffer();
   const bool shouldRestoreSleepFrame =
-      resume == BootResume::SplashlessWake && (isUc8279X3 ? hasValidSleepFrame : Storage.exists(SLEEP_FRAME_FILE));
+      freshWake && (isUc8279X3 ? hasValidSleepFrame : Storage.exists(SLEEP_FRAME_FILE));
   bool allowFastInitialReaderRefresh = false;
   bool x4WakeCanFastPaint = false;
   bool x3WakeNeedsRefresh = false;
@@ -1932,22 +1916,17 @@ void setup() {
 
   switch (resume) {
     case BootResume::Silent:
-      // Splash skipped: the routing block below picks the target activity; the
+      // The routing block below picks the target activity; the
       // panel keeps showing the pre-reboot popup until that first paint lands.
       break;
     case BootResume::Network:
       LOG_INF("BOOT", "Minimal network boot ready: target=%lu free=%u maxAlloc=%u",
               static_cast<unsigned long>(snapshotTarget), ESP.getFreeHeap(), ESP.getMaxAllocHeap());
       break;
-    case BootResume::SplashlessWake:
+    case BootResume::Fresh:
       // Like upstream, clean the first Home paint unless a saved frame restores
       // the controller baseline or the recovery below already clears the panel.
       x3WakeNeedsRefresh = gpio.deviceIsX3();
-      // One-shot flag: re-arm the splash for the next ordinary boot. Save
-      // before any painting so a hang in the blocking paint path can't strand
-      // us in a splashless-with-no-frame loop on the next boot.
-      APP_STATE.showBootScreen = true;
-      APP_STATE.saveToFile();
       if (shouldRestoreSleepFrame && loadSleepFrameBuffer()) {
         quickResumeFrameVisible = true;
         if (gpio.deviceIsX3()) {
@@ -1985,9 +1964,6 @@ void setup() {
         allowFastInitialReaderRefresh = true;
         x4WakeCanFastPaint = true;
       }
-      break;
-    case BootResume::Splash:
-      activityManager.goToBoot();
       break;
   }
 
@@ -2087,10 +2063,10 @@ void setup() {
     // Boot to home screen if no book is open, last sleep was not from reader, back button is held, or reader activity
     // crashed (indicated by readerActivityLoadCount > 0)
     // Use the first Home paint to clean any retained sleep image without a restored baseline.
-    const auto homeRefreshMode = x3WakeNeedsRefresh || (resume == BootResume::SplashlessWake &&
-                                                        shouldClearX4WakeGhosting() && !x4WakeCanFastPaint)
-                                     ? HalDisplay::HALF_REFRESH
-                                     : HalDisplay::FAST_REFRESH;
+    const auto homeRefreshMode =
+        x3WakeNeedsRefresh || (resume == BootResume::Fresh && shouldClearX4WakeGhosting() && !x4WakeCanFastPaint)
+            ? HalDisplay::HALF_REFRESH
+            : HalDisplay::FAST_REFRESH;
     activityManager.goHome(HomeMenuItem::NONE, homeRefreshMode);
   } else {
     // Clear app state to avoid getting into a boot loop if the epub doesn't load

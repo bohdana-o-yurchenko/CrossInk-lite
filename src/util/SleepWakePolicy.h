@@ -6,10 +6,9 @@
 namespace SleepWakePolicy {
 
 enum class Resume : uint8_t {
-  Splash,
   Silent,
   Network,
-  SplashlessWake,
+  Fresh,  // Power-on or wake from sleep
 };
 
 constexpr bool hasValidSavedFrame(const bool exists, const size_t actualSize, const size_t expectedSize) {
@@ -19,7 +18,7 @@ constexpr bool hasValidSavedFrame(const bool exists, const size_t actualSize, co
 // A UC8279 X3 can skip its initial resync only after a saved Quick Resume frame
 // has been verified. Other resume paths retain their existing behavior.
 constexpr bool shouldInitializeSeamlessly(const Resume resume, const bool isUc8279X3, const bool hasValidFrame) {
-  return resume != Resume::Splash && !(resume == Resume::SplashlessWake && isUc8279X3 && !hasValidFrame);
+  return !(resume == Resume::Fresh && isUc8279X3 && !hasValidFrame);
 }
 
 }  // namespace SleepWakePolicy

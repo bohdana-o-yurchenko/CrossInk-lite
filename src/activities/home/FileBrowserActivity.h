@@ -41,9 +41,6 @@ class FileBrowserActivity final : public Activity {
   void setPreferredSleepFolder(const std::string& fullPath);
   void clearPreferredSleepFolder();
   bool isPreferredSleepFolder(const std::string& fullPath) const;
-  void pinBootFavorite(const std::string& fullPath);
-  void unpinBootFavorite();
-  bool isPinnedBootFavorite(const std::string& fullPath) const;
   PendingOverlayResume syncReturnResume() const;
   void showFileActionMenu(const std::string& entry, bool ignoreInitialConfirmRelease = false);
   void startRenameFile(const std::string& fullPath);

@@ -27,8 +27,6 @@ class BmpViewerActivity final : public Activity {
   void showContextMenu();
   void promptDeleteImage();
   void unpinSleepFavorite();
-  void pinBootFavorite();
-  void unpinBootFavorite();
 
   std::string filePath;
   std::vector<std::string> siblingImages;

@@ -81,9 +81,6 @@ bool isSleepImageFile(const std::string& path) {
   return FsHelpers::hasBmpExtension(path) || FsHelpers::hasPngExtension(path);
 }
 
-// Boot screens draw directly with no PNG-overlay path, so only BMP is pinnable.
-bool isBootImageFile(const std::string& path) { return FsHelpers::hasBmpExtension(path); }
-
 bool isMacOSMetadataEntry(std::string_view filename) {
   return filename.rfind("._", 0) == 0 || filename == ".DS_Store" || filename == ".Spotlight-V100" ||
          filename == ".Trashes" || filename == ".fseventsd";
@@ -525,9 +522,6 @@ void FileBrowserActivity::promptDeleteFile(const std::string& fullPath, const st
     if (isPinnedSleepFavorite(fullPath)) {
       unpinSleepFavorite();
     }
-    if (isPinnedBootFavorite(fullPath)) {
-      unpinBootFavorite();
-    }
 
     {
       // The render task reads the file list and base path while it builds the
@@ -577,9 +571,6 @@ void FileBrowserActivity::promptDeleteDirectory(const std::string& fullPath, con
     const std::string favoritePrefix = dirPath + "/";
     if (!APP_STATE.favoriteSleepImagePath.empty() && APP_STATE.favoriteSleepImagePath.rfind(favoritePrefix, 0) == 0) {
       unpinSleepFavorite();
-    }
-    if (!APP_STATE.favoriteBootImagePath.empty() && APP_STATE.favoriteBootImagePath.rfind(favoritePrefix, 0) == 0) {
-      unpinBootFavorite();
     }
     if (isPreferredSleepFolder(dirPath)) {
       clearPreferredSleepFolder();
@@ -651,8 +642,6 @@ void FileBrowserActivity::showDirectoryActionMenu(const std::string& entry, bool
                              case FileBrowserAction::RemoveFromRecents:
                              case FileBrowserAction::PinFavorite:
                              case FileBrowserAction::UnpinFavorite:
-                             case FileBrowserAction::PinBootFavorite:
-                             case FileBrowserAction::UnpinBootFavorite:
                              case FileBrowserAction::ViewBookmarks:
                              case FileBrowserAction::ViewClippings:
                              case FileBrowserAction::DeleteBookmarks:
@@ -744,34 +733,6 @@ bool FileBrowserActivity::isPreferredSleepFolder(const std::string& fullPath) co
   return APP_STATE.preferredSleepFolderPath == normalizeDirectoryPath(fullPath);
 }
 
-void FileBrowserActivity::pinBootFavorite(const std::string& fullPath) {
-  APP_STATE.favoriteBootImagePath = fullPath;
-  if (!APP_STATE.saveToFile()) {
-    LOG_ERR("FileBrowser", "Failed to save favorite boot image path: %s", fullPath.c_str());
-    return;
-  }
-  LOG_INF("FileBrowser", "Pinned favorite boot image: %s", fullPath.c_str());
-  requestUpdate();
-}
-
-void FileBrowserActivity::unpinBootFavorite() {
-  if (APP_STATE.favoriteBootImagePath.empty()) {
-    return;
-  }
-
-  APP_STATE.favoriteBootImagePath.clear();
-  if (!APP_STATE.saveToFile()) {
-    LOG_ERR("FileBrowser", "Failed to clear favorite boot image path");
-    return;
-  }
-  LOG_INF("FileBrowser", "Cleared favorite boot image");
-  requestUpdate();
-}
-
-bool FileBrowserActivity::isPinnedBootFavorite(const std::string& fullPath) const {
-  return APP_STATE.favoriteBootImagePath == fullPath;
-}
-
 void FileBrowserActivity::showFileActionMenu(const std::string& entry, bool ignoreInitialConfirmRelease) {
   const std::string fullPath = buildFullPath(basepath, entry);
   auto items = BookActions::buildFileActionItems(fullPath);
@@ -781,13 +742,6 @@ void FileBrowserActivity::showFileActionMenu(const std::string& entry, bool igno
     items.push_back(
         {isPinnedSleepFavorite(fullPath) ? FileBrowserAction::UnpinFavorite : FileBrowserAction::PinFavorite,
          isPinnedSleepFavorite(fullPath) ? StrId::STR_UNPIN_AS_FAVORITE : StrId::STR_PIN_AS_FAVORITE});
-  }
-
-  const bool canPinBootFavorite = isBootImageFile(entry);
-  if (canPinBootFavorite) {
-    items.push_back(
-        {isPinnedBootFavorite(fullPath) ? FileBrowserAction::UnpinBootFavorite : FileBrowserAction::PinBootFavorite,
-         isPinnedBootFavorite(fullPath) ? StrId::STR_CLEAR_BOOT_SCREEN : StrId::STR_SET_AS_BOOT_SCREEN});
   }
 
   startActivityForResult(
@@ -851,12 +805,6 @@ void FileBrowserActivity::showFileActionMenu(const std::string& entry, bool igno
             return;
           case FileBrowserAction::UnpinFavorite:
             unpinSleepFavorite();
-            return;
-          case FileBrowserAction::PinBootFavorite:
-            pinBootFavorite(fullPath);
-            return;
-          case FileBrowserAction::UnpinBootFavorite:
-            unpinBootFavorite();
             return;
           case FileBrowserAction::DeleteCache:
           case FileBrowserAction::DeleteStats:
@@ -1469,9 +1417,6 @@ void FileBrowserActivity::buildListScreen(UiApp::ScreenType& screen) {
     names[i] = getFileName(entry);
     if (SETTINGS.hideFileExtension == 0) values[i] = getFileExtension(entry);
     const std::string fullPath = buildFullPath(basepath, entry);
-    if (isPinnedBootFavorite(fullPath)) {
-      values[i] = values[i].empty() ? "⏻" : "⏻ " + values[i];
-    }
     if ((entry.back() == '/' && isPreferredSleepFolder(fullPath)) || isPinnedSleepFavorite(fullPath)) {
       values[i] = values[i].empty() ? "*" : "* " + values[i];
     }

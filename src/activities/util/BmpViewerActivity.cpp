@@ -338,24 +338,6 @@ void BmpViewerActivity::unpinSleepFavorite() {
   LOG_INF("BmpViewer", "Cleared favorite sleep image");
 }
 
-void BmpViewerActivity::pinBootFavorite() {
-  APP_STATE.favoriteBootImagePath = filePath;
-  if (!APP_STATE.saveToFile()) {
-    LOG_ERR("BmpViewer", "Failed to save favorite boot image path: %s", filePath.c_str());
-    return;
-  }
-  LOG_INF("BmpViewer", "Pinned favorite boot image: %s", filePath.c_str());
-}
-
-void BmpViewerActivity::unpinBootFavorite() {
-  APP_STATE.favoriteBootImagePath.clear();
-  if (!APP_STATE.saveToFile()) {
-    LOG_ERR("BmpViewer", "Failed to clear favorite boot image");
-    return;
-  }
-  LOG_INF("BmpViewer", "Cleared favorite boot image");
-}
-
 void BmpViewerActivity::promptDeleteImage() {
   const std::string path = filePath;
   needsImageRedraw.store(true, std::memory_order_release);  // the prompt draws over the image
@@ -373,9 +355,6 @@ void BmpViewerActivity::promptDeleteImage() {
         if (APP_STATE.favoriteSleepImagePath == path) {
           unpinSleepFavorite();
         }
-        if (APP_STATE.favoriteBootImagePath == path) {
-          unpinBootFavorite();
-        }
         activityManager.goToFileBrowser(path);
       });
 }
@@ -389,12 +368,6 @@ void BmpViewerActivity::showContextMenu() {
   const bool isPinned = APP_STATE.favoriteSleepImagePath == filePath;
   items.push_back({isPinned ? FileBrowserAction::UnpinFavorite : FileBrowserAction::PinFavorite,
                    isPinned ? StrId::STR_UNPIN_AS_FAVORITE : StrId::STR_PIN_AS_FAVORITE});
-
-  if (FsHelpers::hasBmpExtension(filePath)) {
-    const bool isBootPinned = APP_STATE.favoriteBootImagePath == filePath;
-    items.push_back({isBootPinned ? FileBrowserAction::UnpinBootFavorite : FileBrowserAction::PinBootFavorite,
-                     isBootPinned ? StrId::STR_CLEAR_BOOT_SCREEN : StrId::STR_SET_AS_BOOT_SCREEN});
-  }
 
   needsImageRedraw.store(true, std::memory_order_release);  // the menu draws over the image
   startActivityForResult(std::make_unique<FileBrowserActionActivity>(renderer, mappedInput, imageDisplayName(filePath),
@@ -417,12 +390,6 @@ void BmpViewerActivity::showContextMenu() {
                                return;
                              case FileBrowserAction::UnpinFavorite:
                                unpinSleepFavorite();
-                               return;
-                             case FileBrowserAction::PinBootFavorite:
-                               pinBootFavorite();
-                               return;
-                             case FileBrowserAction::UnpinBootFavorite:
-                               unpinBootFavorite();
                                return;
                              case FileBrowserAction::DeleteCache:
                              case FileBrowserAction::ReadingStats:

@@ -30,7 +30,6 @@
 #include "RecentBooksStore.h"
 #include "ReleaseNotes.h"
 #include "SilentRestart.h"
-#include "boot_sleep/BootActivity.h"
 #include "boot_sleep/ChargingBookPreparation.h"
 #include "boot_sleep/SleepActivity.h"
 #include "browser/OpdsBookBrowserActivity.h"
@@ -556,8 +555,8 @@ void ActivityManager::renderTaskLoop() {
 }
 
 bool ActivityManager::paintUsableBootScreen() {
-  // Splash -> Home and recovery -> file browser are deferred replacements.
-  // A notification from rendering a splash or a null activity is not health.
+  // Startup and recovery -> file browser are deferred replacements.
+  // A notification from rendering a null activity is not health.
   processPendingActivities();
   return currentActivity && currentActivity->isUsableBootScreen() &&
          requestUpdateAndWait() == RequestUpdateResult::Rendered;
@@ -1284,8 +1283,6 @@ bool ActivityManager::goToSleep(SleepRequest request, ChargingBookPreparation* r
   if (syncBook) syncBook->pluginJoinAttempted = pluginJoinAttempted;
   return sleepScreen && sleepScreen->hasMonochromeFrame();
 }
-
-void ActivityManager::goToBoot() { replaceActivity(std::make_unique<BootActivity>(renderer, mappedInput)); }
 
 void ActivityManager::goToFullScreenMessage(StrId title, StrId message) {
   replaceActivity(std::make_unique<FullScreenMessageActivity>(renderer, mappedInput, title, message));

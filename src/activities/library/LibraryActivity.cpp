@@ -1820,8 +1820,6 @@ void LibraryActivity::showBookActionMenu(const size_t bookIndex, const bool igno
                    return;
                  case FileBrowserAction::PinFavorite:
                  case FileBrowserAction::UnpinFavorite:
-                 case FileBrowserAction::PinBootFavorite:
-                 case FileBrowserAction::UnpinBootFavorite:
                  case FileBrowserAction::UploadFolderProgress:
                  case FileBrowserAction::SetSleepFolder:
                  case FileBrowserAction::ClearSleepFolder:

@@ -16,10 +16,6 @@ struct Selection {
   bool noEligibleRemaining = false;
 };
 
-// Finds the configured root-level boot-screen folder regardless of ASCII case.
-// The hidden folder takes precedence when both names exist.
-bool resolveBootScreenDirectory(std::string& directory);
-
 // Select one image from the cached directory index. The cache is rebuilt when
 // it is missing, stale, or when header validation is requested after a failed
 // render. A cache failure returns false so callers can retain their directory
@@ -43,7 +39,7 @@ bool recordSleepAttempt(const Selection& selection, bool displayed);
 void invalidate();
 
 // Invalidate only when a successful file mutation can affect a folder this
-// module indexes (sleep-image or boot-screen folders). Paths are expected to
+// module indexes (sleep-image folders). Paths are expected to
 // be normalized absolute SD paths, as provided by the storage/file-transfer
 // callers.
 void invalidateForPath(const char* path);

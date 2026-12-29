@@ -62,18 +62,15 @@ RenameMigrationResult renameFilePreservingBookState(const std::string& oldPath, 
       return RenameMigrationResult::RolledBack;
     }
     const bool moveSleepImage = APP_STATE.favoriteSleepImagePath == oldPath;
-    const bool moveBootImage = APP_STATE.favoriteBootImagePath == oldPath;
-    if (!moveSleepImage && !moveBootImage) return RenameMigrationResult::Success;
-    if (moveSleepImage) APP_STATE.favoriteSleepImagePath = newPath;
-    if (moveBootImage) APP_STATE.favoriteBootImagePath = newPath;
+    if (!moveSleepImage) return RenameMigrationResult::Success;
+    APP_STATE.favoriteSleepImagePath = newPath;
     if (APP_STATE.saveToFile()) return RenameMigrationResult::Success;
     LOG_ERR("BookMove", "Failed to save renamed favorite image path: %s", newPath.c_str());
     if (!bookkey::moveFile(newPath, oldPath)) {
       LOG_ERR("BookMove", "Failed to restore original favorite image filename: %s", oldPath.c_str());
       return RenameMigrationResult::KeepRenamed;
     }
-    if (moveSleepImage) APP_STATE.favoriteSleepImagePath = oldPath;
-    if (moveBootImage) APP_STATE.favoriteBootImagePath = oldPath;
+    APP_STATE.favoriteSleepImagePath = oldPath;
     if (!APP_STATE.saveToFile())
       LOG_ERR("BookMove", "Failed to restore favorite image references: %s", oldPath.c_str());
     return RenameMigrationResult::RolledBack;
