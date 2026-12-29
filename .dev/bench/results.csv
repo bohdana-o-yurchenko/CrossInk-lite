@@ -419,3 +419,207 @@ date,commit,label,source,book,run,part,step,operation,visible_ms,finished_ms,idl
 2026-12-29 02:48,3297218c+changes,no-splash,emulator,count-of-monte-cristo,3,power,7,close_book,749,749,785,1,ok,96816,
 2026-12-29 02:48,3297218c+changes,no-splash,emulator,count-of-monte-cristo,3,power,8,open_library,600,600,819,1,ok,96816,
 2026-12-29 02:48,3297218c+changes,no-splash,emulator,count-of-monte-cristo,3,power,9,boot_to_page,2734,4842,4960,5,ok,199804,spine=82 metadata_ms=70
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,1,power,1,jump_by_percent,4525,6668,6748,6,ok,59472,spine=23 pages=50 layout_ms=2567
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,1,power,2,sleep_from_book,926,1243,1243,1,ok,59472,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,1,power,3,wake_to_page,1683,2182,2291,2,ok,189488,spine=23 metadata_ms=45
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,1,power,4,next_page_after_wake,652,1141,1246,2,ok,189488,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,1,power,5,close_book,836,836,869,1,ok,97008,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,1,power,6,open_book_prepared,1421,3548,3659,5,ok,97008,spine=23 metadata_ms=46
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,1,power,7,close_book,748,748,787,1,ok,97008,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,1,power,8,open_library,596,596,809,1,ok,97008,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,1,power,9,boot_to_page,2748,4874,4998,5,ok,189488,spine=23 metadata_ms=46
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,2,power,1,jump_by_percent,4526,6668,6748,6,ok,59472,spine=23 pages=50 layout_ms=2568
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,2,power,2,sleep_from_book,926,1243,1243,1,ok,59472,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,2,power,3,wake_to_page,1685,2187,2305,2,ok,189488,spine=23 metadata_ms=44
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,2,power,4,next_page_after_wake,696,1185,1296,2,ok,189488,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,2,power,5,close_book,832,832,867,1,ok,97008,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,2,power,6,open_book_prepared,1418,3546,3659,5,ok,97008,spine=23 metadata_ms=46
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,2,power,7,close_book,747,747,786,1,ok,97008,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,2,power,8,open_library,594,594,810,1,ok,97008,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,2,power,9,boot_to_page,2747,4873,4997,5,ok,189488,spine=23 metadata_ms=46
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,3,power,1,jump_by_percent,4528,6668,6750,6,ok,59472,spine=23 pages=50 layout_ms=2571
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,3,power,2,sleep_from_book,926,1244,1244,1,ok,59472,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,3,power,3,wake_to_page,1683,2182,2291,2,ok,189488,spine=23 metadata_ms=45
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,3,power,4,next_page_after_wake,682,1171,1275,2,ok,189488,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,3,power,5,close_book,831,831,867,1,ok,97008,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,3,power,6,open_book_prepared,1419,3547,3652,5,ok,97008,spine=23 metadata_ms=45
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,3,power,7,close_book,747,747,785,1,ok,97008,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,3,power,8,open_library,595,595,809,1,ok,97008,
+2026-12-29 02:49,f1b0e04c+changes,quick-resume,emulator,dracula,3,power,9,boot_to_page,2747,4873,4992,5,ok,189488,spine=23 metadata_ms=46
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,1,power,1,jump_by_percent,4530,6668,6742,6,ok,59472,spine=23 pages=50 layout_ms=2568
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,1,power,2,sleep_from_book,926,1243,1243,1,ok,59472,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,1,power,3,wake_to_page,1297,1795,1903,2,ok,189488,spine=23 metadata_ms=45
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,1,power,4,next_page_after_wake,677,1163,1265,2,ok,189488,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,1,power,5,close_book,808,808,848,1,ok,97008,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,1,power,6,open_book_prepared,1418,3546,3651,5,ok,97008,spine=23 metadata_ms=46
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,1,power,7,close_book,749,749,786,1,ok,97008,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,1,power,8,open_library,595,595,809,1,ok,97008,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,1,power,9,boot_to_page,2360,4485,4606,5,ok,189488,spine=23 metadata_ms=46
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,2,power,1,jump_by_percent,4529,6671,6744,6,ok,59472,spine=23 pages=50 layout_ms=2570
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,2,power,2,sleep_from_book,926,1243,1243,1,ok,59472,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,2,power,3,wake_to_page,1297,1795,1903,2,ok,189488,spine=23 metadata_ms=45
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,2,power,4,next_page_after_wake,689,1178,1285,2,ok,189488,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,2,power,5,close_book,831,831,867,1,ok,97008,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,2,power,6,open_book_prepared,1418,3545,3650,5,ok,97008,spine=23 metadata_ms=46
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,2,power,7,close_book,745,745,775,1,ok,97008,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,2,power,8,open_library,594,594,809,1,ok,97008,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,2,power,9,boot_to_page,2359,4484,4615,5,ok,189488,spine=23 metadata_ms=46
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,3,power,1,jump_by_percent,4533,6672,6745,6,ok,59472,spine=23 pages=50 layout_ms=2573
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,3,power,2,sleep_from_book,926,1243,1243,1,ok,59472,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,3,power,3,wake_to_page,1297,1795,1903,2,ok,189488,spine=23 metadata_ms=45
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,3,power,4,next_page_after_wake,680,1166,1273,2,ok,189488,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,3,power,5,close_book,832,832,866,1,ok,97008,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,3,power,6,open_book_prepared,1417,3545,3647,5,ok,97008,spine=23 metadata_ms=45
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,3,power,7,close_book,746,746,786,1,ok,97008,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,3,power,8,open_library,593,593,808,1,ok,97008,
+2026-12-29 02:50,f1b0e04c+changes,quick-resume-short-press,emulator,dracula,3,power,9,boot_to_page,2360,4487,4615,5,ok,189488,spine=23 metadata_ms=46
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,1,boot_home_no_book,2417,3560,3595,3,ok,199804,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,2,open_file_list,594,594,620,1,ok,199804,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,3,open_book_first_time,7174,7174,8116,5,ok,94476,spine=0 pages=1 metadata_ms=1002 layout_ms=13 picture_ms=1515
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,4,open_reader_menu,691,691,723,1,ok,77544,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,5,open_contents,720,720,755,1,ok,77544,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,6,jump_to_unprepared_chapter,4491,6570,6647,6,ok,74740,spine=18 pages=48 layout_ms=2489
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,7,page_back_into_unprepared_chapter,4485,6481,6589,6,ok,59184,spine=17 pages=53 layout_ms=2754
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,8,next_chapter_prepared,697,1138,1243,2,ok,59184,spine=18
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,9,next_page,643,1126,1222,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,10,next_page,652,1122,1527,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,11,next_page,649,1142,1242,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,12,next_page,675,1168,1245,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,13,next_page,662,1163,1263,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,14,previous_page,665,1155,1328,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,15,close_book_first_time,721,3484,3513,4,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,reading,16,open_stats,690,690,724,1,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,power,1,jump_by_percent,4530,6669,6751,6,ok,59472,spine=23 pages=50 layout_ms=2569
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,power,2,sleep_from_book,2020,3402,3402,4,ok,59472,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,power,3,wake_to_page,2061,4200,4304,5,ok,199804,spine=23 metadata_ms=45
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,power,4,next_page_after_wake,676,1163,1273,2,ok,199804,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,power,5,close_book,823,823,854,1,ok,96656,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,power,6,open_book_prepared,1418,3544,3658,5,ok,96656,spine=23 metadata_ms=46
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,power,7,close_book,749,749,788,1,ok,96656,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,power,8,open_library,594,594,809,1,ok,96656,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,1,power,9,boot_to_page,2716,4841,4955,5,ok,199804,spine=23 metadata_ms=44
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,1,boot_home_no_book,2418,3561,3593,3,ok,199804,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,2,open_file_list,589,589,620,1,ok,199804,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,3,open_book_first_time,7178,7178,8089,5,ok,94476,spine=0 pages=1 metadata_ms=1002 layout_ms=13 picture_ms=1521
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,4,open_reader_menu,690,690,724,1,ok,77544,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,5,open_contents,718,718,757,1,ok,77544,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,6,jump_to_unprepared_chapter,4494,6573,6647,6,ok,77544,spine=18 pages=48 layout_ms=2495
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,7,page_back_into_unprepared_chapter,4494,6491,6598,6,ok,59184,spine=17 pages=53 layout_ms=2759
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,8,next_chapter_prepared,703,1145,1221,2,ok,59184,spine=18
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,9,next_page,649,1129,1230,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,10,next_page,702,1173,1552,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,11,next_page,657,1153,1254,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,12,next_page,667,1157,1262,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,13,next_page,672,1172,1254,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,14,previous_page,651,1142,1310,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,15,close_book_first_time,744,3504,3540,4,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,reading,16,open_stats,689,689,724,1,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,power,1,jump_by_percent,4525,6663,6734,6,ok,59472,spine=23 pages=50 layout_ms=2567
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,power,2,sleep_from_book,2020,3403,3403,4,ok,59472,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,power,3,wake_to_page,2061,4200,4304,5,ok,199804,spine=23 metadata_ms=45
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,power,4,next_page_after_wake,675,1163,1275,2,ok,199804,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,power,5,close_book,824,824,858,1,ok,96656,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,power,6,open_book_prepared,1416,3539,3648,5,ok,96656,spine=23 metadata_ms=45
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,power,7,close_book,745,745,785,1,ok,96656,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,power,8,open_library,593,593,810,1,ok,96656,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,2,power,9,boot_to_page,2719,4847,4977,5,ok,199804,spine=23 metadata_ms=46
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,1,boot_home_no_book,2418,3560,3587,3,ok,199804,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,2,open_file_list,593,593,619,1,ok,199804,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,3,open_book_first_time,7173,7173,8078,5,ok,94476,spine=0 pages=1 metadata_ms=1001 layout_ms=14 picture_ms=1518
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,4,open_reader_menu,612,612,651,1,ok,77544,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,5,open_contents,719,719,754,1,ok,77544,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,6,jump_to_unprepared_chapter,4486,6565,6648,6,ok,77544,spine=18 pages=48 layout_ms=2485
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,7,page_back_into_unprepared_chapter,4494,6491,6661,6,ok,59184,spine=17 pages=53 layout_ms=2755
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,8,next_chapter_prepared,751,1192,1264,2,ok,59184,spine=18
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,9,next_page,654,1136,1243,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,10,next_page,697,1165,1573,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,11,next_page,699,1194,1296,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,12,next_page,659,1148,1220,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,13,next_page,713,1214,1316,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,14,previous_page,698,1192,1378,2,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,15,close_book_first_time,744,3505,3541,4,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,reading,16,open_stats,689,689,724,1,ok,59184,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,power,1,jump_by_percent,4525,6663,6733,6,ok,59472,spine=23 pages=50 layout_ms=2565
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,power,2,sleep_from_book,1992,3377,3377,4,ok,59472,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,power,3,wake_to_page,2064,4202,4328,5,ok,199804,spine=23 metadata_ms=44
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,power,4,next_page_after_wake,655,1143,1253,2,ok,199804,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,power,5,close_book,826,826,858,1,ok,96632,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,power,6,open_book_prepared,1418,3544,3649,5,ok,96632,spine=23 metadata_ms=45
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,power,7,close_book,747,747,786,1,ok,96632,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,power,8,open_library,594,594,809,1,ok,96632,
+2026-12-29 02:50,f1b0e04c+changes,stats-lookup,emulator,dracula,3,power,9,boot_to_page,2720,4846,4951,5,ok,199804,spine=23 metadata_ms=46
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,1,boot_home_no_book,2436,3577,3606,3,ok,189488,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,2,open_file_list,591,591,619,1,ok,189488,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,3,open_book_first_time,7258,7258,8194,5,ok,94476,spine=0 pages=1 metadata_ms=1000 layout_ms=13 picture_ms=1514
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,4,open_reader_menu,690,690,722,1,ok,77544,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,5,open_contents,718,718,754,1,ok,77544,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,6,jump_to_unprepared_chapter,4487,5639,5678,4,ok,77520,spine=18 pages=48 layout_ms=2487
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,7,page_back_into_unprepared_chapter,4489,5641,5715,4,ok,59184,spine=17 pages=53 layout_ms=2759
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,8,next_chapter_prepared,595,595,629,1,ok,59184,spine=18
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,9,next_page,586,586,650,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,10,next_page,583,583,951,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,11,next_page,594,594,661,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,12,next_page,588,588,661,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,13,next_page,607,607,681,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,14,previous_page,544,544,681,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,15,close_book_first_time,747,3508,3536,4,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,reading,16,open_stats,690,690,724,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,power,1,jump_by_percent,4525,5677,5718,4,ok,89208,spine=23 pages=50 layout_ms=2567
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,power,2,sleep_from_book,2015,3397,3397,4,ok,59472,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,power,3,wake_to_page,2085,3236,3306,3,ok,189488,spine=23 metadata_ms=45
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,power,4,next_page_after_wake,546,546,610,1,ok,189488,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,power,5,close_book,831,831,870,1,ok,100972,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,power,6,open_book_prepared,1420,2570,2638,3,ok,100972,spine=23 metadata_ms=46
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,power,7,close_book,748,748,785,1,ok,100972,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,power,8,open_library,595,595,809,1,ok,100972,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,1,power,9,boot_to_page,2747,3898,3987,3,ok,189488,spine=23 metadata_ms=46
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,1,boot_home_no_book,2438,3582,3613,3,ok,189488,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,2,open_file_list,590,590,620,1,ok,189488,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,3,open_book_first_time,7268,7268,8215,5,ok,94476,spine=0 pages=1 metadata_ms=999 layout_ms=14 picture_ms=1521
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,4,open_reader_menu,689,689,722,1,ok,77544,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,5,open_contents,720,720,757,1,ok,77544,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,6,jump_to_unprepared_chapter,4492,5646,5679,4,ok,77544,spine=18 pages=48 layout_ms=2488
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,7,page_back_into_unprepared_chapter,4497,5649,5730,4,ok,59184,spine=17 pages=53 layout_ms=2761
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,8,next_chapter_prepared,598,598,641,1,ok,59184,spine=18
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,9,next_page,581,581,650,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,10,next_page,584,584,947,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,11,next_page,583,583,650,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,12,next_page,581,581,650,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,13,next_page,596,596,661,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,14,previous_page,549,549,692,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,15,close_book_first_time,746,3504,3533,4,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,reading,16,open_stats,689,689,724,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,power,1,jump_by_percent,4526,5678,5716,4,ok,89208,spine=23 pages=50 layout_ms=2568
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,power,2,sleep_from_book,2016,3400,3400,4,ok,59472,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,power,3,wake_to_page,2085,3236,3296,3,ok,189488,spine=23 metadata_ms=45
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,power,4,next_page_after_wake,591,591,662,1,ok,189488,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,power,5,close_book,829,829,868,1,ok,100972,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,power,6,open_book_prepared,1417,2568,2635,3,ok,100972,spine=23 metadata_ms=45
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,power,7,close_book,746,746,785,1,ok,100972,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,power,8,open_library,593,593,809,1,ok,100972,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,2,power,9,boot_to_page,2747,3898,3971,3,ok,189488,spine=23 metadata_ms=46
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,1,boot_home_no_book,2437,3578,3606,3,ok,189488,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,2,open_file_list,592,592,619,1,ok,189488,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,3,open_book_first_time,7260,7260,8196,5,ok,94476,spine=0 pages=1 metadata_ms=1001 layout_ms=14 picture_ms=1520
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,4,open_reader_menu,690,690,723,1,ok,77544,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,5,open_contents,719,719,756,1,ok,77544,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,6,jump_to_unprepared_chapter,4490,5642,5677,4,ok,77544,spine=18 pages=48 layout_ms=2490
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,7,page_back_into_unprepared_chapter,4537,5690,5767,4,ok,59184,spine=17 pages=53 layout_ms=2759
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,8,next_chapter_prepared,649,649,694,1,ok,59184,spine=18
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,9,next_page,551,551,620,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,10,next_page,554,554,917,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,11,next_page,584,584,650,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,12,next_page,581,581,650,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,13,next_page,580,580,650,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,14,previous_page,580,580,712,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,15,close_book_first_time,749,3507,3538,4,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,reading,16,open_stats,689,689,724,1,ok,59184,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,power,1,jump_by_percent,4528,5680,5721,4,ok,89208,spine=23 pages=50 layout_ms=2571
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,power,2,sleep_from_book,2014,3399,3399,4,ok,59472,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,power,3,wake_to_page,2087,3239,3319,3,ok,189488,spine=23 metadata_ms=45
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,power,4,next_page_after_wake,550,550,620,1,ok,189488,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,power,5,close_book,828,828,867,1,ok,100972,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,power,6,open_book_prepared,1419,2570,2637,3,ok,100972,spine=23 metadata_ms=45
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,power,7,close_book,746,746,786,1,ok,100972,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,power,8,open_library,595,595,810,1,ok,100972,
+2026-12-29 02:51,f1b0e04c+changes,no-text-smoothing,emulator,dracula,3,power,9,boot_to_page,2748,3901,3988,3,ok,189488,spine=23 metadata_ms=46

@@ -169,7 +169,11 @@ int readStatsPayload(FsFile& f, uint8_t (&data)[STATS_FILE_SIZE]) {
 
 int readBookStats(const std::string& cachePath, uint8_t (&data)[STATS_FILE_SIZE]) {
   FsFile f;
+  StatsStorage::BookFiles files;
   for (uint8_t version = STATS_FILE_VERSION; version >= OLDEST_VERSIONED_STATS_FILE_VERSION; --version) {
+    // Without a current file, list the folder once. Resolving each older name costs several lookups on the card.
+    if (version == STATS_FILE_VERSION - 1) files = StatsStorage::bookFiles(cachePath);
+    if (version != STATS_FILE_VERSION && !files.slots[version]) continue;
     const std::string name = statsFileNameForVersion(version);
     if (!openRecoverableStatsFile(cachePath + "/" + name, f, version)) continue;
     const int n = readStatsPayload(f, data);
@@ -182,6 +186,7 @@ int readBookStats(const std::string& cachePath, uint8_t (&data)[STATS_FILE_SIZE]
     return n;
   }
 
+  if (!files.slots[0]) return 0;
   const std::string legacy = StatsStorage::localPath(cachePath + "/" + LEGACY_STATS_FILE_NAME);
   if (!legacy.empty() && Storage.openFileForRead("STATS", legacy, f)) {
     LOG_DBG("STATS", "Migrating legacy %s", LEGACY_STATS_FILE_NAME);

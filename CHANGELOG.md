@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Changed
+
+- Open a book that has no saved statistics about 0.1 seconds sooner by looking for old statistics files only once.
+
 ### Removed
 
 - Remove the splash screen and custom boot pictures. The reader shows Home or your page directly, about 1.7 seconds sooner after power-on.
