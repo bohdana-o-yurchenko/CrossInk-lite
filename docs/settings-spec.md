@@ -131,8 +131,8 @@ Behavior only; nothing here changes the page, except actions that change a setti
 | Key | Default | What it does |
 | --- | --- | --- |
 | `shortPwrBtn`, `longPwrBtn` | `0` nothing, `1` sleep/wake | Short press and 0.4 s press of Power. `shortPwrBtn` of `1` or `35` also makes a short press wake the reader. |
-| `sideButtonUpShort`, `sideButtonUpLong` | `31` previous page, `0` nothing | Upper side button in a book |
-| `sideButtonDownShort`, `sideButtonDownLong` | `2` next page, `0` nothing | Lower side button in a book |
+| `sideButtonUpShort`, `sideButtonUpLong` | `31` previous page, `64` previous chapter | Upper side button in a book |
+| `sideButtonDownShort`, `sideButtonDownLong` | `2` next page, `65` next chapter | Lower side button in a book |
 | `frontButtonLeftLong`, `frontButtonRightLong` | `0`, `0` | Holding the front page buttons. While `0`, those buttons turn the page on press; otherwise on release. The same is true of the side buttons. |
 | `longPressBackAction`, `longPressMenuAction` | `16` file browser, `0` nothing | Holding Back and Confirm in a book. Own number list: `LONG_PRESS_MENU_ACTION`. |
 | `powerChordAction`, `sideButtonChordAction` | `4`, `4` (off) | Power + Up, and Up + Down. Own number list: `POWER_CHORD_ACTION`. |
