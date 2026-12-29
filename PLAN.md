@@ -105,7 +105,7 @@ One change at a time, measured before and after, in its own commit. Changes that
 on the real device, because the emulator cannot show whether ghosting is acceptable.
 
 - [ ] Try the two existing options first: Quick Resume and short-press wake.
-- [ ] Fix the settings rewrite on every boot.
+- [ ] Fix the settings rewrite on every boot. The cause is known, see step 1 under [Settings: read-only](#settings-read-only).
 - [ ] Remove the splash screen.
 - [ ] Make loading and saving reading statistics faster, then check whether the loading popup is gone. A book without
       saved statistics is looked up under eight older file names first, about 16 ms each.
@@ -131,10 +131,7 @@ A single fast screen refresh takes 0.4 to 0.5 s, so a page turn cannot get much 
 Each step is a separate commit that builds, passes the tests, and still opens the test book. Rerun the benchmark after
 each one.
 
-- [ ] Settings screens. Until the desktop app exists, settings are changed by editing
-      `/.crosspoint/crossink-settings.json` on the card. Note the before and after times: this answers the original
-      question.
-- [ ] Per-book settings and the in-book options menu.
+- [ ] Settings become read-only, in the five steps [below](#settings-read-only).
 - [ ] Wi-Fi and everything that needs it: file transfer, OPDS, Calibre, KOReader sync, Nearby, online updates, plugins.
 - [ ] Dictionary, clippings, auto page turn, focus reading, and other reader extras.
 - [ ] TXT, Markdown, and XTC books.
@@ -147,6 +144,48 @@ each one.
 (`SdFirmwareUpdateActivity`), so it is easy to delete by accident, and it is the way back if a build does not start.
 
 **Done when** only Home, Library, Reader, Stats, and recovery are left.
+
+#### Settings: read-only
+
+The rule: at boot the reader loads `/.crosspoint/crossink-settings.json`. Those values apply to every book. Nothing else is
+read, and nothing on the reader ever writes them. Settings are changed by editing the file on the card, until the desktop
+app exists. All keys, defaults, and effects are in [docs/settings-spec.md](docs/settings-spec.md).
+
+Each step is one commit. The order matters: the screens go before the code they call.
+
+- [ ] **1. Stop the rewrite on every boot.** Cause: the empty default `deviceName` counts as too short and requests a save
+      (`src/CrossPointSettings.cpp:624`). Accept an empty name, and give `homeButtonDoubleTapAction` a default that is valid
+      without a light. This is the same item as in 1.3.
+- [ ] **2. Remove settings from inside a book.**
+  - Reader menu: drop the Font, Layout, and Settings tabs. Keep More (contents, go to %, footnotes) and Bookmarks. Move
+    "mark finished" to More. Deleting a book's cache or statistics stays in the Library's book menu.
+  - Delete `ControlsOptionsActivity`, and the matching options in the TXT and XTC readers.
+  - Remove the button actions that change a setting: font, text size, guide dots, focus reading, tilt, dark mode, rotate.
+    A file that still names one of them gets "nothing".
+- [ ] **3. Remove per-book settings.** In `EpubReaderActivity`: the snapshot, override mask, suspend, restore, and
+      "set as default" code, plus reading and writing `reader_settings.bin`. Also the per-book dictionary and "no statistics"
+      files, "Reset Book Reader Settings" and "EPUB Render Mode" in the book menu, and the copies in `BookCacheUtils`,
+      `SupportInfoExport`, and the sleep-screen and charging code. Old files on the card are ignored, not deleted.
+  - The render mode moves out of `SETTINGS` into the reader, see the decision below.
+- [ ] **4. Delete the settings screens.** First move `SettingInfo` out of `SettingsActivity.h`: loading the file uses it. Then
+      delete `SettingsActivity`, its sub-screens, `LibrarySettingsActivity`, "show hidden files" and "set as sleep picture" in
+      the file browser, the web settings page and its API, and Settings in every Home theme.
+  - Lost with it: clear the whole cache, back up or reset statistics, About, screen calibration, setting the clock, and
+    managing Wi-Fi, fonts, and languages. Existing calibration and Wi-Fi data keep working.
+  - Firmware installation from the card then exists only as recovery (hold Up while powering on). **Check that on the real
+    X3 before this step.**
+- [ ] **5. Make writing impossible.** Delete `saveToFile` and `toJson` from `CrossPointSettings` and give the rest of the code
+      read-only access, so a forgotten writer does not compile. Delete the import of old formats and the keys that have no
+      effect on the X3.
+  - Values the firmware writes itself: take "clock is set" from the clock chip, keep the Library order only until the
+    Library closes, and drop the dark mode schedule.
+
+**Check after each step:** build, `emu.sh snap` of Home, Library, a page, and the reader menu, the tests in `test/`, and the
+benchmark. `ReaderDrawerModelTest` and `scripts/test_reader_*.py` cover code that goes away and change with it. The
+upstream simulator tests cannot run on this MacBook.
+
+**Done when** a settings file with an extra marker key is byte-for-byte the same after booting, reading, changing the
+Library order, and sleeping; and a book with an old `reader_settings.bin` looks like every other book.
 
 ### 1.5 Measure again and decide
 
@@ -222,6 +261,7 @@ Everything the reader no longer does. Build in this order, because each part is 
 | Which numbers belong on the Stats screen? | 1.4 | Start with this book and all books: time read, pages, days |
 | Which font and size? | 1.4 | Choose one and remove the rest |
 | How do books reach the reader without Wi-Fi? | 1.4 | USB cable: the firmware already has a USB file transfer that works without Wi-Fi. Measure its speed first; the fallback is moving the SD card to the laptop |
+| Where to remember that a heavy book needs a simpler layout? Today this is in the per-book settings file. | 1.4 | Nowhere new: before preparing a chapter, look for one already prepared in a simpler mode and use that mode. Without this, a heavy chapter would fail again on every open |
 | Keep taking CrossInk updates? | 1.4 | No merges after the strip-down; copy over single fixes when needed |
 | What is the desktop app built with? | 2.1 | Decide after the command-line converter works |
 
