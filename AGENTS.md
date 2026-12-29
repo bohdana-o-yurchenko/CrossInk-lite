@@ -166,18 +166,20 @@ This fork is customized for an Xteink X3 (ESP32-C3). Changes are tested in eink-
 - Build: `.dev/scripts/build.sh`. It builds the X3/X4 target (`default`) unless `-e` names another.
 - Try it: `.dev/scripts/emu.sh window` opens the latest build. Arrows navigate, Enter selects, Backspace goes back, P is power. Firmware logs go to stdout.
 - Check it from a script: `.dev/scripts/emu.sh snap wait:9 press:confirm wait:4 shot:home.png` runs headless on throwaway copies; screenshots and the log go to `.dev/shots/`. Keys: `back confirm left right up down power`. On a fresh SD card, the What's New screen takes the first key press.
+- Benchmark: `.dev/scripts/bench.sh` builds a copy with debug logging in `.pio/build-bench`, runs every reader operation on the test books in the emulator (about a minute), and appends one row per measurement to `.dev/bench/results.csv`. Use `--runs 3 --label NAME` for numbers worth keeping and `--report --label NAME` to print them again. Rows whose `status` is not `ok` did not reach the expected screen; check `.dev/bench/shots/` and `logs/`.
 - Compare with CrossPoint: add `crosspoint` after `window` or `snap`.
 - Flash the real X3 over USB, only when the user asks: `.dev/scripts/build.sh -t upload`. Read its logs with `~/.platformio/penv/bin/pio device monitor`.
 - New SD card: `.dev/scripts/emu.sh sd NAME [BOOKS_DIR]` (default `.dev/books/`). It never overwrites a card. `window` and `snap` use `crossink.img` and `crosspoint.img`; keep one card per firmware so their caches do not mix.
 
 | `.dev/` path | In git | Contents |
 | --- | --- | --- |
-| `scripts/` | yes | `setup.sh`, `build.sh`, `emu.sh`, and the PlatformIO version pin |
+| `scripts/` | yes | `setup.sh`, `build.sh`, `emu.sh`, `bench.sh`, and the PlatformIO version pin |
 | `firmware/` | no | Reference firmware (CrossPoint 2.1.0 for X3/X4) |
 | `flash/` | no | Generated flash images; safe to delete |
 | `sd/` | no | Emulated SD cards; these hold settings and reading progress |
 | `books/` | test books only | EPUBs copied onto new cards |
 | `shots/` | no | Screenshots and logs from `snap`; safe to delete |
+| `bench/` | `results.csv` only | Benchmark results, plus the screenshots and logs of the last run |
 | `qemu/` | no | The emulator; see `qemu/EINK-QEMU.md` |
 | `downloads/` | no | Original emulator archive |
 | `venv/` | no | Python packages for the repo's font and icon scripts, plus clang-format 21 as used by CI |
