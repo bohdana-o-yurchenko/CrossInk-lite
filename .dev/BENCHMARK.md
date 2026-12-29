@@ -20,6 +20,7 @@ saved as `baseline` and `--report` shows them instead of the original baseline.
 | Test one book only | `.dev/scripts/bench.sh --label my-change dracula` |
 | Skip the build, if the code has not changed | `.dev/scripts/bench.sh --no-build --label my-change` |
 | Test other settings | `.dev/scripts/bench.sh --no-build --label my-change --settings FILE.json` |
+| Test two builds at once | Copy the first `.pio/build-bench/default` and add `--no-build --firmware COPY --jobs 4` |
 | Measure only sleep, wake, boot, and reopening | `.dev/scripts/bench.sh --label my-change --parts power` |
 | See the latest results for a label again | `.dev/scripts/bench.sh --report --label my-change` |
 | See the original numbers | `.dev/scripts/bench.sh --report` |
@@ -45,12 +46,12 @@ wakes, and compares the file after each step. It takes under a minute; `--no-bui
 `4.49 / 6.57 [3]` means: readable after 4.49 s, screen finished after 6.57 s, median of 3 measurements.
 
 - `.dev/bench/results.csv`: every measurement ever made, one per row. New runs are added at the end.
-- `.dev/bench/shots/`: what the screen showed at each step of the last run.
-- `.dev/bench/logs/`: the firmware logs of the last run.
+- `.dev/bench/shots/LABEL/`: what the screen showed at each step of the last run with that label.
+- `.dev/bench/logs/LABEL/`: the firmware logs of that run.
 
 ## If something goes wrong
 
 - **A `*` or a word like `wrong_screen` instead of a time:** a step did not reach the expected screen. Look at its picture
-  in `.dev/bench/shots/`. After a change to menus or buttons, update the key presses in `.dev/scripts/bench.py`.
+  in `.dev/bench/shots/LABEL/`. After a change to menus or buttons, update the key presses in `.dev/scripts/bench.py`.
 - **The emulator or a tool is missing:** run `.dev/scripts/setup.sh`.
 - **The build fails:** the script prints the end of the log; all of it is in `.dev/bench/build.log`.

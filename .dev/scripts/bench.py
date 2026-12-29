@@ -8,7 +8,9 @@ from x3emu import Crash, Emulator
 
 DEV = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BENCH = os.path.join(DEV, "bench")
-WORK = os.path.join(BENCH, "work")
+WORK = os.path.join(BENCH, "work")      # these three get a folder per label, so two runs can share the Mac
+LOGS = os.path.join(BENCH, "logs")
+SHOTS = os.path.join(BENCH, "shots")
 CSV = os.path.join(BENCH, "results.csv")
 FIELDS = ["date", "commit", "label", "source", "book", "run", "part", "step", "operation", "visible_ms", "finished_ms",
           "idle_ms", "refreshes", "status", "min_free_heap", "detail"]
@@ -23,6 +25,11 @@ POWER_HOLD = 600     # the reader wants at least 400 ms to sleep or wake
 
 READER = r"Entering activity: EpubReader$"
 PICTURE = r"\[JPG\] Decoded|\[PNG\] Decoded"
+
+
+def use_label(label):
+    global WORK, LOGS, SHOTS
+    WORK, LOGS, SHOTS = (os.path.join(BENCH, kind, label) for kind in ("work", "logs", "shots"))
 
 
 def picture(ppm):
@@ -52,7 +59,7 @@ class Session:
         self.flash, self.card = os.path.join(self.dir, "flash.bin"), os.path.join(self.dir, "sd.img")
         for source, target in ((flash, self.flash), (card, self.card)):
             subprocess.run(["cp", "-c", source, target], check=True)
-        self.log_path = os.path.join(BENCH, "logs", name + ".log")
+        self.log_path = os.path.join(LOGS, name + ".log")
         open(self.log_path, "w").close()
         self.rows, self.emu = [], None
 
@@ -90,7 +97,7 @@ class Session:
             if self.save_shots:
                 for name, ppm in (("visible", visible[1]), ("finished", final)):
                     picture(ppm).save(
-                        os.path.join(BENCH, "shots", f"{self.book}-{self.part}-{row['step']:02}-{operation}-{name}.png"))
+                        os.path.join(SHOTS, f"{self.book}-{self.part}-{row['step']:02}-{operation}-{name}.png"))
         elif row["status"] == "ok":
             row["status"] = "no_refresh"
         if expect and not self.logged(expect, log):
@@ -279,6 +286,8 @@ def main():
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--settings", help="crossink-settings.json to test with")
     parser.add_argument("--parts", default="reading,pictures,power", help="comma-separated, to measure only some operations")
+    parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) - 4), help="emulators at the same time")
+    parser.add_argument("--firmware", help="build folder to test instead of .pio/build-bench/default")
     args = parser.parse_args()
     if args.report:
         with open(CSV, newline="") as f:
@@ -292,18 +301,19 @@ def main():
                                 "freeink-sdk"], text=True).strip():
         commit += "+changes"
     date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    use_label(args.label)
     shutil.rmtree(WORK, ignore_errors=True)
-    for name in ("work", "logs", "shots"):
-        os.makedirs(os.path.join(BENCH, name), exist_ok=True)
+    for folder in (WORK, LOGS, SHOTS):
+        os.makedirs(folder, exist_ok=True)
     flash = os.path.join(WORK, "flash.bin")
     tools = os.path.join(DEV, "qemu", "eink-qemu")
     subprocess.run([sys.executable, os.path.join(tools, "mkflash.py"),
-                    os.path.join(root, ".pio", "build-bench", "default"), flash, "--machine", "x3"],
+                    args.firmware or os.path.join(root, ".pio", "build-bench", "default"), flash, "--machine", "x3"],
                    check=True, stdout=subprocess.DEVNULL)
     rows, failed = [], False
     parts = args.parts.split(",")
     os.nice(10)    # keep the Mac usable meanwhile; the measurements run on the reader's clock and do not notice
-    with ProcessPoolExecutor(max(1, (os.cpu_count() or 4) - 4)) as pool:
+    with ProcessPoolExecutor(args.jobs, initializer=use_label, initargs=(args.label,)) as pool:
         jobs = {pool.submit(prepare_book, book, flash, args.settings): (book, "prepare", 0) for book in args.books}
         while jobs:
             for job in wait(jobs, return_when=FIRST_COMPLETED).done:
