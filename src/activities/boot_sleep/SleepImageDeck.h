@@ -11,6 +11,8 @@ enum class Result { Selected, NoEligible, Error };
 Result select(const char* indexPath, uint64_t fingerprint, uint16_t count, uint16_t& index,
               const uint8_t* eligible = nullptr);
 bool recordAttempt(const char* indexPath, uint64_t fingerprint, uint16_t count, uint16_t index, bool displayed);
+// Make the next select() return this card, if it can still be drawn by then.
+bool reserve(const char* indexPath, uint64_t fingerprint, uint16_t count, uint16_t index);
 // Skip known-invalid BMPs for the round, keeping temporary PNG filtering separate.
 bool skipInvalid(const char* indexPath, uint64_t fingerprint, uint16_t count, const uint8_t* valid);
 

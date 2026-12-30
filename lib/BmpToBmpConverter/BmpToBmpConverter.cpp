@@ -47,8 +47,8 @@ int upscaleSource(const int i, const int dst, const int src) {
 }  // namespace
 
 bool BmpToBmpConverter::bmpFileToBmpStream(HalFile& bmpFile, Print& bmpOut, const int targetWidth,
-                                           const int targetHeight, const bool crop,
-                                           const ImageToneProfile toneProfile) {
+                                           const int targetHeight, const bool crop, const ImageToneProfile toneProfile,
+                                           bool (*cancelled)(void*), void* cancelContext) {
   Bitmap src(bmpFile);
   const BmpReaderError err = src.parseHeaders();
   if (err != BmpReaderError::Ok) {
@@ -181,6 +181,10 @@ bool BmpToBmpConverter::bmpFileToBmpStream(HalFile& bmpFile, Print& bmpOut, cons
       return false;
     }
     if ((i & 63) == 63) vTaskDelay(1);
+    if ((i & 15) == 15 && cancelled && cancelled(cancelContext)) {
+      LOG_INF("BMP", "Conversion cancelled at row %d", i);
+      return false;
+    }
   }
   return true;
 }

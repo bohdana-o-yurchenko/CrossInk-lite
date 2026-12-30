@@ -1284,6 +1284,12 @@ bool ActivityManager::goToSleep(SleepRequest request, ChargingBookPreparation* r
   return sleepScreen && sleepScreen->hasMonochromeFrame();
 }
 
+void ActivityManager::prepareNextSleepPicture(bool (*cancelled)(void*), void* context) {
+  RenderLock lock;
+  if (!currentActivity || currentActivity->name != "Sleep") return;
+  static_cast<SleepActivity&>(*currentActivity).prepareNextSleepPicture({cancelled, context});
+}
+
 void ActivityManager::goToFullScreenMessage(StrId title, StrId message) {
   replaceActivity(std::make_unique<FullScreenMessageActivity>(renderer, mappedInput, title, message));
 }

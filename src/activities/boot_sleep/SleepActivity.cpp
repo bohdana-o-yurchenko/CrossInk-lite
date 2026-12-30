@@ -336,40 +336,7 @@ struct SleepImageSelection {
   ImageFolderIndex::Selection rotation;
 };
 
-// FAT timestamps can stay unchanged on no-RTC devices, including same-sized
-// replacements. Read sequentially into a bounded stack chunk so cache identity
-// reflects the actual content without retaining another image in RAM.
-bool sleepImageFingerprint(FsFile& file, uint64_t& hash) {
-  if (!file.seek(0)) {
-    LOG_ERR("SLP", "Failed to rewind sleep image for fingerprint");
-    return false;
-  }
-  hash = 14695981039346656037ULL;
-  uint8_t chunk[256];
-  size_t remaining = file.size();
-  size_t sinceYield = 0;
-  while (remaining > 0) {
-    const size_t count = std::min(remaining, sizeof(chunk));
-    if (file.read(chunk, count) != static_cast<int>(count)) {
-      LOG_ERR("SLP", "Failed to read sleep image for fingerprint");
-      return false;
-    }
-    for (size_t i = 0; i < count; ++i) {
-      hash ^= chunk[i];
-      hash *= 1099511628211ULL;
-    }
-    remaining -= count;
-    sinceYield += count;
-    if (sinceYield >= 65536) {
-      vTaskDelay(1);
-      sinceYield = 0;
-    }
-  }
-  // The converter parses from the start; do not leave callers at EOF.
-  if (file.seek(0)) return true;
-  LOG_ERR("SLP", "Failed to rewind fingerprinted sleep image");
-  return false;
-}
+constexpr char CONVERTED_BMP[] = "/.crosspoint/sleep-convert.bmp";
 
 bool isBmpSleepImagePath(const std::string& path) { return FsHelpers::hasBmpExtension(path); }
 
@@ -722,51 +689,93 @@ bool SleepActivity::rendersBeforeExit() const {
   }
 }
 
-bool SleepActivity::renderCustomSleepBmp(const std::string& path) const {
+SleepFrameCache::Key SleepActivity::sleepFrameKey(const uint64_t source) const {
+  // Mixed-radix pack of every input that changes the planes besides the picture.
+  // The plane size in the key covers the screen height.
+  uint32_t variant = SETTINGS.sleepScreenCoverMode;
+  variant = variant * 4 + SETTINGS.sleepScreenCoverFilter;
+  variant = variant * 4 + static_cast<uint32_t>(renderer.getOrientation());
+  variant = variant * 2 + renderer.supportsAbsoluteGrayscale();
+  variant = variant * 2 + renderer.supportsDirectGrayscale();
+  variant = variant * 4096 + static_cast<uint32_t>(renderer.getScreenWidth());
+  return {source, variant, static_cast<uint32_t>(renderer.getBufferSize())};
+}
+
+bool SleepActivity::showCachedSleepFrame(const std::string& path, const SleepFrameCache::Key& key) const {
+  FsFile frame;
+  uint8_t planes = 0;
+  if (!SleepFrameCache::open(path, key, frame, planes)) return false;
+  struct Context {
+    const SleepActivity* self;
+    FsFile* frame;
+  } context{this, &frame};
+  const bool shown = showSleepPlanes(
+      planes,
+      [](void* raw) {
+        auto& ctx = *static_cast<Context*>(raw);
+        const auto& target = ctx.self->renderer;
+        const auto bytes = target.getBufferSize();
+        return ctx.frame->read(target.getFrameBuffer(), bytes) == static_cast<int>(bytes);
+      },
+      &context);
+  frame.close();
+  if (shown) return true;
+  LOG_ERR("SLP", "Failed to show saved sleep frame: %s", path.c_str());
+  SleepFrameCache::remove(path.c_str());
+  return false;
+}
+
+bool SleepActivity::renderCustomSleepBmp(const std::string& path, const CancelCheck* offscreen) const {
   FsFile file;
   if (!Storage.openFileForRead("SLP", path, file)) {
     LOG_ERR("SLP", "Failed to open custom sleep image: %s", path.c_str());
     return false;
   }
-  LOG_INF("SLP", "Loading custom sleep image: %s", path.c_str());
+  LOG_INF("SLP", "%s custom sleep image: %s", offscreen ? "Preparing" : "Loading", path.c_str());
+  uint64_t source = 0;
+  if (!SleepFrameCache::sourceIdentity(file, source)) {
+    file.close();
+    return false;
+  }
+  const auto key = sleepFrameKey(source);
+  if (offscreen) {
+    FsFile frame;
+    uint8_t planes = 0;
+    if (SleepFrameCache::open(path, key, frame, planes)) return true;
+  } else if (showCachedSleepFrame(path, key)) {
+    return true;
+  }
+
   const auto toneProfile =
       imageToneProfile(renderer.supportsAbsoluteGrayscale() &&
                        SETTINGS.sleepScreenCoverFilter == CrossPointSettings::SLEEP_SCREEN_COVER_FILTER::NO_FILTER);
   const bool crop = SETTINGS.sleepScreenCoverMode == CrossPointSettings::SLEEP_SCREEN_COVER_MODE::CROP;
-  uint64_t fingerprint = 0;
-  if (!sleepImageFingerprint(file, fingerprint)) {
-    file.close();
-    return false;
-  }
-  // Rebuild when the image, screen bounds, sizing mode or tone mapping changes.
-  const std::string key = path + '|' + std::to_string(fingerprint) + '|' + std::to_string(renderer.getScreenWidth()) +
-                          'x' + std::to_string(renderer.getScreenHeight()) + (crop ? "|c" : "|f") +
-                          coverToneSuffix(toneProfile) + "|v2";
-  const std::string cachePath = "/.crosspoint/sleep_" + std::to_string(std::hash<std::string>{}(key)) + ".bmp";
-  if (!Storage.exists(cachePath.c_str())) {
-    const std::string tmpPath = cachePath + ".tmp";
-    FsFile out;
-    bool ok = Storage.openFileForWrite("SLP", tmpPath, out) &&
-              BmpToBmpConverter::bmpFileToBmpStream(file, out, renderer.getScreenWidth(), renderer.getScreenHeight(),
-                                                    crop, toneProfile);
-    if (out.isOpen()) ok = out.close() && ok;
-    if (ok) ok = Storage.rename(tmpPath.c_str(), cachePath.c_str());
-    if (!ok) {
-      LOG_ERR("SLP", "Failed to convert custom sleep BMP: %s", path.c_str());
-      Storage.remove(tmpPath.c_str());
-    }
-  }
+  FsFile out;
+  bool converted = Storage.openFileForWrite("SLP", CONVERTED_BMP, out) &&
+                   BmpToBmpConverter::bmpFileToBmpStream(
+                       file, out, renderer.getScreenWidth(), renderer.getScreenHeight(), crop, toneProfile,
+                       offscreen ? offscreen->cancelled : nullptr, offscreen ? offscreen->context : nullptr);
+  if (out.isOpen()) converted = out.close() && converted;
   // SdFat permits only one reader per path. Release the source before reading
   // either the converted BMP or the original as an allocation/write fallback.
   file.close();
-  if (Storage.openFileForRead("SLP", cachePath, file)) {
+  bool success = false;
+  if (converted && Storage.openFileForRead("SLP", CONVERTED_BMP, file)) {
     Bitmap bitmap(file);
-    const bool success = bitmap.parseHeaders() == BmpReaderError::Ok && renderBitmapSleepScreen(bitmap);
+    if (bitmap.parseHeaders() == BmpReaderError::Ok) {
+      SleepFrameCache::Writer frame(path, key, sleepPlaneCount(bitmap));
+      success = offscreen ? prepareSleepPlanes(bitmap, frame, *offscreen) : renderBitmapSleepScreen(bitmap, &frame);
+      // The picture is already on screen here, so a full card only costs the saved copy.
+      if (success) {
+        const bool saved = frame.commit();
+        if (offscreen) success = saved;
+      }
+    }
     file.close();
-    if (success) return true;
-    LOG_ERR("SLP", "Failed to render cached sleep BMP: %s", cachePath.c_str());
-    Storage.remove(cachePath.c_str());
   }
+  Storage.remove(CONVERTED_BMP);
+  if (success || offscreen) return success;
+
   LOG_INF("SLP", "Drawing custom sleep BMP directly: %s", path.c_str());
   if (!Storage.openFileForRead("SLP", path, file)) return false;
   Bitmap bitmap(file, true, toneProfile);
@@ -776,9 +785,25 @@ bool SleepActivity::renderCustomSleepBmp(const std::string& path) const {
     file.close();
     return false;
   }
-  const bool success = renderBitmapSleepScreen(bitmap);
+  success = renderBitmapSleepScreen(bitmap);
   file.close();
   return success;
+}
+
+void SleepActivity::prepareNextSleepPicture(const CancelCheck& cancel) const {
+  if (SETTINGS.sleepScreen != CrossPointSettings::SLEEP_SCREEN_MODE::CUSTOM &&
+      SETTINGS.sleepScreen != CrossPointSettings::SLEEP_SCREEN_MODE::COVER_CUSTOM) {
+    return;
+  }
+  SleepImageSelection pinned;
+  if (selectPinnedSleepImage(SleepImageMode::Custom, pinned)) return;  // Saved when it was shown.
+  std::string folder;
+  ImageFolderIndex::Selection next;
+  if (!resolvePreferredSleepDirectory(folder) || !ImageFolderIndex::selectShuffled(folder, false, false, next) ||
+      next.count < 2) {
+    return;
+  }
+  if (renderCustomSleepBmp(next.path, &cancel)) ImageFolderIndex::reserveForNextSleep(next);
 }
 
 void SleepActivity::renderCustomSleepScreen() const {
@@ -912,22 +937,44 @@ bool SleepActivity::drawSleepBitmap(Bitmap& bitmap, const BitmapPlacement& place
   return success;
 }
 
-bool SleepActivity::renderBitmapSleepScreen(Bitmap& bitmap) const {
-  const auto placement = prepareSleepBitmap(bitmap);
-  renderer.clearScreen();
-
+// Planes in panel order: a B/W base unless the panel folds it into Direct
+// grayscale, then the two gray planes. One plane is a monochrome screen.
+uint8_t SleepActivity::sleepPlaneCount(const Bitmap& bitmap) const {
   const bool hasGreyscale = bitmap.hasGreyscale() &&
                             SETTINGS.sleepScreenCoverFilter == CrossPointSettings::SLEEP_SCREEN_COVER_FILTER::NO_FILTER;
-  const bool absolute = renderer.supportsAbsoluteGrayscale();
-  const bool direct = absolute && renderer.supportsDirectGrayscale();
+  if (!hasGreyscale) return 1;
+  return renderer.supportsAbsoluteGrayscale() && renderer.supportsDirectGrayscale() ? 2 : 3;
+}
 
+bool SleepActivity::prepareSleepPlanes(Bitmap& bitmap, SleepFrameCache::Writer& frame,
+                                       const CancelCheck& cancel) const {
+  const auto placement = prepareSleepBitmap(bitmap);
+  const uint8_t planes = sleepPlaneCount(bitmap);
+  bool ok = true;
+  const auto draw = [&](const GfxRenderer::RenderMode mode) {
+    if (!ok) return;
+    renderer.setRenderMode(mode);
+    ok = !cancel.cancelled(cancel.context) && drawSleepBitmap(bitmap, placement);
+    if (ok) frame.append(renderer.getFrameBuffer());
+  };
+  if (planes != 2) draw(GfxRenderer::BW);
+  if (planes != 1) {
+    renderer.setOffscreenAbsoluteGrayPlanes(renderer.supportsAbsoluteGrayscale());
+    draw(GfxRenderer::GRAYSCALE_LSB);
+    draw(GfxRenderer::GRAYSCALE_MSB);
+    renderer.setOffscreenAbsoluteGrayPlanes(false);
+  }
+  renderer.setRenderMode(GfxRenderer::BW);
+  return ok;
+}
+
+bool SleepActivity::showSleepPlanes(const uint8_t planes, bool (*loadPlane)(void*), void* context) const {
+  const bool direct = planes == 2;
   // Direct grayscale consumes only the two complete gray planes. Other modes
   // still need the B/W base, so only Direct can skip this extra image decode.
-  if (!hasGreyscale || !direct) {
-    if (!drawSleepBitmap(bitmap, placement)) return false;
-  }
+  if (!direct && !loadPlane(context)) return false;
 
-  if (!hasGreyscale) {
+  if (planes == 1) {
     displayMonochromeSleepScreen();
     return true;
   }
@@ -936,7 +983,7 @@ bool SleepActivity::renderBitmapSleepScreen(Bitmap& bitmap) const {
   // Prefer the Direct waveform where the panel implements it: it folds the B/W
   // base into the grayscale pass rather than pushing a separate base refresh
   // first. Cover tone selection is independent of the panel refresh mode.
-  if (absolute) {
+  if (renderer.supportsAbsoluteGrayscale()) {
     if (!(direct ? renderer.displayDirectGrayscaleBase() : renderer.displayAbsoluteGrayscaleBase())) return false;
   } else {
     renderer.displayGrayscaleBase(HalDisplay::HALF_REFRESH);
@@ -944,7 +991,7 @@ bool SleepActivity::renderBitmapSleepScreen(Bitmap& bitmap) const {
 
   for (const auto mode : {GfxRenderer::GRAYSCALE_LSB, GfxRenderer::GRAYSCALE_MSB}) {
     renderer.setRenderMode(mode);
-    if (!drawSleepBitmap(bitmap, placement)) {
+    if (!loadPlane(context)) {
       renderer.setRenderMode(GfxRenderer::BW);
       return false;
     }
@@ -953,6 +1000,26 @@ bool SleepActivity::renderBitmapSleepScreen(Bitmap& bitmap) const {
   renderer.displayGrayBuffer(TURN_OFF_SCREEN_AFTER_SLEEP_REFRESH);
   renderer.setRenderMode(GfxRenderer::BW);
   return true;
+}
+
+bool SleepActivity::renderBitmapSleepScreen(Bitmap& bitmap, SleepFrameCache::Writer* frame) const {
+  struct Context {
+    const SleepActivity* self;
+    Bitmap& bitmap;
+    BitmapPlacement placement;
+    SleepFrameCache::Writer* frame;
+  } context{this, bitmap, prepareSleepBitmap(bitmap), frame};
+  renderer.clearScreen();
+  return showSleepPlanes(
+      sleepPlaneCount(bitmap),
+      [](void* raw) {
+        auto& ctx = *static_cast<Context*>(raw);
+        if (!ctx.self->drawSleepBitmap(ctx.bitmap, ctx.placement)) return false;
+        // Save before the charging label is drawn over the picture.
+        if (ctx.frame) ctx.frame->append(ctx.self->renderer.getFrameBuffer());
+        return true;
+      },
+      &context);
 }
 
 void SleepActivity::renderCoverSleepScreen() const {

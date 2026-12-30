@@ -595,6 +595,10 @@ class GfxRenderer {
   // Grayscale functions
   void setRenderMode(RenderMode mode);
   bool grayPlanesAreAbsolute() const { return absoluteGrayPlanes; }
+  // Select the plane encoding for drawing into the framebuffer only, with no
+  // grayscale session on the panel. Set it back to false before returning to BW,
+  // or setRenderMode() would end a session that was never started.
+  void setOffscreenAbsoluteGrayPlanes(const bool absolute) const { absoluteGrayPlanes = absolute; }
   bool supportsAbsoluteGrayscale() const;
   bool displayAbsoluteGrayscaleBase(HalDisplay::RefreshMode fallback = HalDisplay::HALF_REFRESH) const;
   // Direct grayscale folds the B/W base into the grayscale pass

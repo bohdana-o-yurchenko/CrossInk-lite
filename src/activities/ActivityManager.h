@@ -210,6 +210,8 @@ class ActivityManager {
   // Returns true only when sleep rendered a known complete B/W frame.
   bool goToSleep(SleepRequest request = {}, ChargingBookPreparation* preparation = nullptr,
                  SleepSyncBook* syncBook = nullptr, void (*beforePreparation)(const SleepSyncBook&) = nullptr);
+  // After goToSleep(), with the sleep screen already on the panel.
+  void prepareNextSleepPicture(bool (*cancelled)(void*), void* context);
   void goToFullScreenMessage(StrId title, StrId message);
   void goToCrashReport();
   void goHome(HomeMenuItem initialMenuItem = HomeMenuItem::NONE,

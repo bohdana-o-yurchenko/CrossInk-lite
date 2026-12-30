@@ -17,6 +17,7 @@
 #include <string_view>
 
 #include "CrossPointState.h"
+#include "SleepFrameCache.h"
 #include "SleepImageDeck.h"
 
 namespace ImageFolderIndex {
@@ -550,6 +551,11 @@ bool recordSleepAttempt(const Selection& selection, const bool displayed) {
                                        selection.index, displayed);
 }
 
+bool reserveForNextSleep(const Selection& selection) {
+  if (selection.indexPath.empty()) return false;
+  return SleepImageDeck::reserve(selection.indexPath.c_str(), selection.fingerprint, selection.count, selection.index);
+}
+
 void invalidate() {
   FsFile dir = Storage.open(INDEX_DIR);
   if (!dir) return;
@@ -571,7 +577,10 @@ void invalidate() {
 }
 
 void invalidateForPath(const char* path) {
-  if (path && isTrackedImageFolderPath(path)) invalidate();
+  if (!path) return;
+  // A replacement can keep the old size and date, so do not rely on the picture's identity here.
+  if (FsHelpers::hasBmpExtension(path)) SleepFrameCache::remove(path);
+  if (isTrackedImageFolderPath(path)) invalidate();
 }
 
 }  // namespace ImageFolderIndex

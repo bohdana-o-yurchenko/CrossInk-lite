@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "ChargingBookPreparation.h"
+#include "SleepFrameCache.h"
 #include "activities/Activity.h"
 
 class Bitmap;
@@ -35,6 +36,13 @@ class SleepActivity final : public Activity {
   // Whether this screen is independent of the outgoing activity's saves.
   bool rendersBeforeExit() const;
   bool hasMonochromeFrame() const { return monochromeFrame; }
+  struct CancelCheck {
+    bool (*cancelled)(void*);
+    void* context;
+  };
+  // Choose the next custom picture and save its finished screen, so the next
+  // sleep only has to load it. Overwrites the framebuffer, not the panel.
+  void prepareNextSleepPicture(const CancelCheck& cancel) const;
 
  private:
 #ifdef SIMULATOR
@@ -47,7 +55,10 @@ class SleepActivity final : public Activity {
   void copySleepGrayPlane() const;
   void renderDefaultSleepScreen() const;
   void renderCustomSleepScreen() const;
-  bool renderCustomSleepBmp(const std::string& path) const;
+  // With offscreen set, only saves the finished screen and shows nothing.
+  bool renderCustomSleepBmp(const std::string& path, const CancelCheck* offscreen = nullptr) const;
+  SleepFrameCache::Key sleepFrameKey(uint64_t source) const;
+  bool showCachedSleepFrame(const std::string& path, const SleepFrameCache::Key& key) const;
   void renderCoverSleepScreen() const;
   void renderReadingStatsSleepScreen() const;
   void renderMinimalSleepScreen() const;
@@ -59,7 +70,11 @@ class SleepActivity final : public Activity {
   };
   BitmapPlacement prepareSleepBitmap(Bitmap& bitmap) const;
   bool drawSleepBitmap(Bitmap& bitmap, const BitmapPlacement& placement) const;
-  bool renderBitmapSleepScreen(Bitmap& bitmap) const;
+  uint8_t sleepPlaneCount(const Bitmap& bitmap) const;
+  bool prepareSleepPlanes(Bitmap& bitmap, SleepFrameCache::Writer& frame, const CancelCheck& cancel) const;
+  // loadPlane fills the framebuffer with the next plane; showSleepPlanes sends it to the panel.
+  bool showSleepPlanes(uint8_t planes, bool (*loadPlane)(void*), void* context) const;
+  bool renderBitmapSleepScreen(Bitmap& bitmap, SleepFrameCache::Writer* frame = nullptr) const;
   void renderLastScreenSleepScreen() const;
   void renderBlankSleepScreen() const;
   void renderOverlaySleepScreen(Bitmap* cover = nullptr) const;

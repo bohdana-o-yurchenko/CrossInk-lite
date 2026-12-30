@@ -1386,6 +1386,13 @@ static void sleepWithChargingPreparation(SleepRequest request) {
   // framebuffer or hold RenderLock, and still has access to mounted storage.
   if (sleepSync && !usbWakeRequested) runSleepSync(*sleepSync);
 #endif
+  // The picture is already on screen, so use the time before deep sleep to make
+  // the next one ready. A wake press ends this early and restarts the reader.
+  if (!cableBoot && !usbWakeRequested && !isQuickResumeSleep) {
+    activityManager.prepareNextSleepPicture(
+        [](void* wake) { return static_cast<ChargingBookPreparation*>(wake)->pollWake(); }, &preparation);
+    usbWakeRequested = preparation.pollWake();
+  }
 
   // Last chance to sample: startDeepSleep() cuts the SD rail on X3, so nothing
   // can be written again until the next wake.

@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <HalStorage.h>
 #include <ImageFolderIndex.h>
+#include <SleepFrameCache.h>
 #include <SleepImageDeck.h>
 
 #include <cassert>
@@ -313,6 +314,77 @@ int main() {
   assert(ImageFolderIndex::select("/bootscreen", false, false, recent, 2, 0, 2, 2, selection));
   assert(selection.index == 2);
   std::cout << "Index format upgrade preserves the existing boot-screen selection policy\n";
+
+  // A picture prepared ahead of time is the next one drawn, once.
+  reset();
+  populate("/sleep", 5);
+  draw("/sleep");
+  forcedSleepRank = 3;
+  ImageFolderIndex::Selection ahead;
+  assert(ImageFolderIndex::selectShuffled("/sleep", false, false, ahead));
+  assert(ImageFolderIndex::reserveForNextSleep(ahead));
+  forcedSleepRank = 0;
+  assert(draw("/sleep") == ahead.path);
+  std::set<std::string> rest{ahead.path};
+  for (int i = 0; i < 3; ++i) assert(rest.insert(draw("/sleep")).second);
+  // Removing the reserved picture starts a new deck without it.
+  assert(ImageFolderIndex::selectShuffled("/sleep", false, false, ahead));
+  assert(ImageFolderIndex::reserveForNextSleep(ahead));
+  Storage.remove(ahead.path.c_str());
+  assert(draw("/sleep") != ahead.path);
+  forcedSleepRank = -1;
+  std::cout << "Reserved picture is drawn next, once, and is dropped with its file\n";
+
+  // Saved frames match only the same picture, settings and screen.
+  reset();
+  std::string picture(20000, 'a');
+  put("/sleep/p.bmp", picture);
+  const auto identity = [] {
+    HalFile file = Storage.open("/sleep/p.bmp");
+    uint64_t value = 0;
+    assert(SleepFrameCache::sourceIdentity(file, value));
+    return value;
+  };
+  SleepFrameCache::Key key{identity(), 7, 1000};
+  const std::vector<uint8_t> first(1000, 1), second(1000, 2);
+  uint8_t planes = 0;
+  const auto saved = [&](const SleepFrameCache::Key& wanted) {
+    HalFile file;
+    if (!SleepFrameCache::open("/sleep/p.bmp", wanted, file, planes)) return false;
+    std::vector<uint8_t> a(1000), b(1000);
+    assert(planes == 2 && file.read(a.data(), 1000) == 1000 && file.read(b.data(), 1000) == 1000);
+    return a == first && b == second;
+  };
+  const auto write = [&](const bool complete) {
+    SleepFrameCache::Writer writer("/sleep/p.bmp", key, 2);
+    writer.append(first.data());
+    if (complete) writer.append(second.data());
+    return writer.commit();
+  };
+  assert(!saved(key));
+  assert(!write(false) && !saved(key));
+  {
+    SleepFrameCache::Writer abandoned("/sleep/p.bmp", key, 2);
+  }
+  assert(!saved(key));
+  assert(write(true) && saved(key));
+  assert(write(true) && saved(key));  // Replaces an existing frame.
+  assert(!saved({key.source, 8, 1000}) && !saved({key.source, 7, 999}));
+  picture.back() = 'b';
+  put("/sleep/p.bmp", picture);
+  assert(identity() != key.source);
+  test_storage::failSync = true;
+  assert(!write(true));
+  test_storage::failSync = false;
+  assert(saved(key));  // A failed save keeps the previous frame.
+  ImageFolderIndex::invalidateForPath("/sleep/p.bmp");
+  assert(!saved(key));
+  int left = 0;
+  for (const auto& entry : fs::directory_iterator(test_storage::root + "/.crosspoint/sleep-frames"))
+    left += entry.exists();
+  assert(left == 0 && test_storage::openReaders.empty());
+  std::cout << "Saved frames: match, mismatch, partial, failed and replaced files\n";
+
   reset();
   fs::remove_all(test_storage::root);
 }

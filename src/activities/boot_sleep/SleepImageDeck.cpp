@@ -14,7 +14,7 @@ namespace SleepImageDeck {
 namespace {
 
 constexpr char MAGIC[] = {'C', 'S', 'D', 'K'};
-constexpr uint8_t VERSION = 1;
+constexpr uint8_t VERSION = 2;
 
 #pragma pack(push, 1)
 struct Header {
@@ -23,6 +23,7 @@ struct Header {
   uint64_t fingerprint;
   uint16_t count;
   uint16_t lastIndex;
+  uint16_t reservedIndex;
   uint8_t hasDisplayed;
   uint64_t checksum;
 };
@@ -79,6 +80,7 @@ struct Deck {
                        memcmp(header.magic, MAGIC, sizeof(MAGIC)) == 0 && header.version == VERSION &&
                        header.fingerprint == fingerprint && header.count == count && header.hasDisplayed <= 1 &&
                        (header.lastIndex < count || header.lastIndex == UINT16_MAX) &&
+                       (header.reservedIndex < count || header.reservedIndex == UINT16_MAX) &&
                        file.read(drawn.get(), bytes) == static_cast<int>(bytes) &&
                        header.checksum == checksum(header, drawn.get(), bytes);
     file.close();
@@ -89,6 +91,7 @@ struct Deck {
       header.fingerprint = fingerprint;
       header.count = count;
       header.lastIndex = UINT16_MAX;
+      header.reservedIndex = UINT16_MAX;
       header.hasDisplayed = 0;
     }
     return true;
@@ -138,6 +141,10 @@ Result select(const char* indexPath, uint64_t fingerprint, uint16_t count, uint1
   for (uint32_t i = 0; i < count; ++i) remaining += canDraw(static_cast<uint16_t>(i));
   // A retry must not reshuffle just because its restricted subset is exhausted.
   if (remaining == 0) return Result::NoEligible;
+  if (deck.header.reservedIndex < count && canDraw(deck.header.reservedIndex)) {
+    index = deck.header.reservedIndex;
+    return Result::Selected;
+  }
   uint32_t rank = static_cast<uint32_t>(random(static_cast<long>(remaining)));
   for (uint32_t i = 0; i < count; ++i) {
     if (canDraw(static_cast<uint16_t>(i)) && rank-- == 0) {
@@ -156,12 +163,21 @@ bool recordAttempt(const char* indexPath, uint64_t fingerprint, uint16_t count, 
     deck.header.hasDisplayed = 0;
   }
   deck.drawn[index / 8] |= 1u << (index % 8);
+  deck.header.reservedIndex = UINT16_MAX;
   // Failed decodes consume an attempt, but cannot replace the last image that
   // actually reached the display when avoiding repeats between rounds.
   if (displayed) {
     deck.header.lastIndex = index;
     deck.header.hasDisplayed = 1;
   }
+  return deck.save();
+}
+
+bool reserve(const char* indexPath, uint64_t fingerprint, uint16_t count, uint16_t index) {
+  Deck deck;
+  if (index >= count || !deck.load(indexPath, fingerprint, count)) return false;
+  if (deck.header.reservedIndex == index) return true;
+  deck.header.reservedIndex = index;
   return deck.save();
 }
 

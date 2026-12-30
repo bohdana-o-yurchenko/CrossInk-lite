@@ -34,6 +34,8 @@ bool select(const std::string& directory, bool includePng, bool validateBmpHeade
 bool selectShuffled(const std::string& directory, bool includePng, bool validateBmpHeaders, Selection& selection,
                     bool bmpOnly = false);
 bool recordSleepAttempt(const Selection& selection, bool displayed);
+// Keep a picture chosen ahead of time, so the next sleep shows the prepared one.
+bool reserveForNextSleep(const Selection& selection);
 
 // Drop all indexes, preserving deck checkpoints for unchanged collections.
 void invalidate();

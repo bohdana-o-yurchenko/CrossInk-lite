@@ -219,15 +219,34 @@ Section pages retain the CSS family and point size per word. Cache replay checks
 the saved face signature, then registers only the exact sizes requested when
 those words are rendered.
 
-## `/.crosspoint/sleep_<hash>.bmp`
+## `/.crosspoint/sleep-frames/<path-hash>.bin`
 
-Custom sleep images are converted to native 1-bit or 2-bit BMPs using the selected
-Fit/Crop mode. The rebuildable cache key includes the source path, a streamed
-content fingerprint, runtime screen dimensions, sizing mode, tone profile and
-conversion version. The source is read once on each use to detect replacements
-even when FAT timestamps and file sizes are unchanged on devices without a clock. Conversion writes a temporary `.bmp.tmp` file and renames it
-only after a successful close. Removing these files forces conversion on next use.
-No EPUB cache reset is needed.
+### Version 1
+
+`SleepFrameCache` (`src/activities/boot_sleep/SleepFrameCache.{h,cpp}`) saves the finished screen of a custom sleep
+picture: the framebuffer planes as they are sent to the panel. Showing a picture again only reads this file. There is one
+file per picture, named after the FNV-1a hash of its path.
+
+```c++
+struct SleepFrameHeader {
+    char magic[4];       // "CSFR"
+    u8 version;          // 1
+    u8 planes;           // 1: B/W; 2: gray LSB, MSB; 3: B/W base, gray LSB, MSB
+    u32 planeBytes;      // framebuffer size
+    u32 variant;         // sizing mode, filter, orientation, panel grayscale support, screen width
+    u64 source;          // identity of the picture file
+};                       // followed by planes * planeBytes bytes
+```
+
+Numeric fields are little-endian, without padding. The source identity is a hash of the picture's size, modification time
+and 16 samples of 256 bytes spread over the file. Reading every byte took about 0.8 s per megabyte on each sleep. A change made
+by copying files directly to the card is missed only if size, time and all samples stay the same. Changes made through
+the reader (web, WebDAV, file browser) always remove the saved frame.
+
+A missing frame is rebuilt from the picture through a temporary `sleep-convert.bmp`. After the sleep screen is shown, the
+reader chooses the next picture and saves its frame, unless the power button is pressed. Frames are written to `.tmp` and
+renamed after a successful close. Removing these files is safe. No EPUB cache reset is needed. Older versions kept
+converted pictures in `/.crosspoint/sleep_<hash>.bmp`; those files are no longer used and can be deleted.
 
 ## `/.crosspoint/sleep-image-index/<directory-hash>-{bmp,all}.idx`
 
@@ -275,7 +294,7 @@ struct ImageFolderIndexRecord {
 };
 ```
 
-### Sleep shuffled deck (`<index-path>.deck`), version 1
+### Sleep shuffled deck (`<index-path>.deck`), version 2
 
 Sleep images are drawn uniformly from the remaining images, which is equivalent
 to shuffling a deck and dealing every card once. A packed checkpoint stores one
@@ -284,16 +303,18 @@ bit per index record (least significant bit first; 1 = attempted/skipped) plus t
 ```c++
 struct SleepImageDeckHeader {
     char magic[4];       // "CSDK"
-    u8 version;          // 1
+    u8 version;          // 2
     u64 fingerprint;     // index fingerprint
     u16 count;           // number of indexed candidates
     u16 lastIndex;       // last displayed image, or 65535 before any display
+    u16 reservedIndex;   // image prepared for the next sleep, or 65535
     u8 hasDisplayed;     // a successful display in the current round (0 or 1)
     u64 checksum;        // FNV-1a over preceding header bytes and bitmap
     u8 drawn[(count + 7) / 8];
 };
 ```
 
+Version 2 added `reservedIndex`; a version 1 deck starts a new round.
 Numeric fields are little-endian, without padding. The checkpoint survives deep
 sleep and restart. Once all cards are drawn the bitmap clears; with more than one
 eligible image, the first successful display excludes the previous round's last

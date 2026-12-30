@@ -6,6 +6,7 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 endif()
 add_executable(SleepImageDeckTest SleepImageDeckTest.cpp
   ${REPO_ROOT}/src/activities/boot_sleep/ImageFolderIndex.cpp
+  ${REPO_ROOT}/src/activities/boot_sleep/SleepFrameCache.cpp
   ${REPO_ROOT}/src/activities/boot_sleep/SleepImageDeck.cpp
   ${REPO_ROOT}/lib/Serialization/AtomicFile.cpp)
 target_include_directories(SleepImageDeckTest PRIVATE stubs ${REPO_ROOT}/lib/FsHelpers
