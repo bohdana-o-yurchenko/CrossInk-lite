@@ -6,7 +6,7 @@ nav_order: 17
 # Settings Specification
 
 Every key in `/.crosspoint/crossink-settings.json` and what it changes on the Xteink X3. It describes the code as of
-v2.1.0, before the simplification in `PLAN.md` step 1.4.
+v2.1.0. `PLAN.md` step 4 uses it to choose the reader settings.
 
 For what a feature is for, with examples, see the [User Guide](./user-guide.md#36-settings). For the status bar JSON, see
 [File Formats](./file-formats.md#settings-status-bar-visibility-and-text-size). This page adds what those do not have: the

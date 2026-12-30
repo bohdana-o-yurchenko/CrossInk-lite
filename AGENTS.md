@@ -168,7 +168,7 @@ This fork is customized for an Xteink X3 (ESP32-C3). Changes are tested in eink-
 - Check it from a script: `.dev/scripts/emu.sh snap wait:9 press:confirm wait:4 shot:home.png` runs headless on throwaway copies; screenshots and the log go to `.dev/shots/`. Keys: `back confirm left right up down power`. On a fresh SD card, the What's New screen takes the first key press.
 - Benchmark: `.dev/scripts/bench.sh` builds a copy with debug logging in `.pio/build-bench`, runs every reader operation on the test books in the emulator (about a minute), and appends one row per measurement to `.dev/bench/results.csv`. Use `--runs 3 --label NAME` for numbers worth keeping and `--report --label NAME` to print them again. Rows whose `status` is not `ok` did not reach the expected screen; check `.dev/bench/shots/` and `logs/`.
 - Compare with CrossPoint: add `crosspoint` after `window` or `snap`.
-- Flash the real X3 over USB, only when the user asks: `.dev/scripts/build.sh -t upload`. Read its logs with `~/.platformio/penv/bin/pio device monitor`.
+- Install on the real X3: its USB data is blocked, so `-t upload` and the serial monitor do not work. The user uploads `.pio/build/default/firmware-x3-x4.bin` over Wi-Fi or copies it to the SD card, then runs **Settings > System > SD Card Firmware Update**. Every build must keep Wi-Fi, the web server, and SD firmware recovery working. Direction and order of work: `PLAN.md`.
 - New SD card: `.dev/scripts/emu.sh sd NAME [BOOKS_DIR]` (default `.dev/books/`). It never overwrites a card. `window` and `snap` use `crossink.img` and `crosspoint.img`; keep one card per firmware so their caches do not mix.
 
 | `.dev/` path | In git | Contents |
